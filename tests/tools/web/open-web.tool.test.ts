@@ -70,4 +70,9 @@ describe('registerOpenWebTool', () => {
     expect(inputSchema.url.safeParse(undefined).success).toBe(false)
     expect(inputSchema.url.safeParse('https://obsidian.md').success).toBe(true)
   })
+
+  it('rejects an empty url', () => {
+    const { inputSchema } = register().registerTool.mock.calls[0][1]
+    expect(inputSchema.url.safeParse('').success).toBe(false)
+  })
 })

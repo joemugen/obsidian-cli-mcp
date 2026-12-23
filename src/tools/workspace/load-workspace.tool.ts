@@ -22,7 +22,7 @@ export function registerLoadWorkspaceTool(server: McpServer, cli: ObsidianCliSer
         'Use this when the user asks to switch to, restore or open a saved workspace. ' +
         'Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true.',
       inputSchema: {
-        name: z.string().describe('Name of the saved workspace to load'),
+        name: z.string().min(1).describe('Name of the saved workspace to load'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },

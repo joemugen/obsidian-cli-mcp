@@ -22,7 +22,7 @@ export function registerDeleteWorkspaceTool(server: McpServer, cli: ObsidianCliS
         'Use this when the user explicitly asks to delete or remove a saved workspace. ' +
         'Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true.',
       inputSchema: {
-        name: z.string().describe('Name of the saved workspace to delete'),
+        name: z.string().min(1).describe('Name of the saved workspace to delete'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },

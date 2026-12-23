@@ -22,7 +22,7 @@ export function registerOpenWebTool(server: McpServer, cli: ObsidianCliService):
         'Use this when the user asks to open a web page or a link inside Obsidian. ' +
         'Requires the Web viewer core plugin: if it is disabled, the CLI error is returned with isError:true.',
       inputSchema: {
-        url: z.string().describe('URL to open'),
+        url: z.string().min(1).describe('URL to open'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },

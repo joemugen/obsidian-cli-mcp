@@ -70,4 +70,9 @@ describe('registerLoadWorkspaceTool', () => {
     expect(inputSchema.name.safeParse(undefined).success).toBe(false)
     expect(inputSchema.name.safeParse('work').success).toBe(true)
   })
+
+  it('rejects an empty name', () => {
+    const { inputSchema } = register().registerTool.mock.calls[0][1]
+    expect(inputSchema.name.safeParse('').success).toBe(false)
+  })
 })
