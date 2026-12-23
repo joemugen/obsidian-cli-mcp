@@ -226,6 +226,22 @@ describe('landing page: content guardrails', () => {
     expect(page).not.toContain('listens on all network interfaces')
   })
 
+  it('states the CLI versions, the core plugin requirement and the raw option as the code has them', () => {
+    const rawTools = (readdirSync(join(root, 'src', 'tools'), { recursive: true }) as string[])
+      .filter((file) => file.endsWith('.tool.ts'))
+      .filter((file) => read(join('src', 'tools', file)).includes('raw: z'))
+      .map((file) => read(join('src', 'tools', file)).match(/registerTool\(\s*'([^']+)'/)?.[1])
+
+    expect(rawTools.length).toBeGreaterThan(0)
+    for (const name of rawTools) expect(page).toContain(`<code>${name}</code>`)
+    expect(page).toContain('<code>raw: true</code>')
+    expect(page).toContain('Obsidian CLI 1.16')
+    expect(page).toContain('1.15.1')
+    expect(page).toContain('1.16.2')
+    expect(page).toContain('core plugin')
+    expect(read('README.md')).toContain('1.15.1')
+  })
+
   it('claims no telemetry only while src/ has no network client', () => {
     const sources = (readdirSync(join(root, 'src'), { recursive: true }) as string[])
       .filter((file) => file.endsWith('.ts'))

@@ -77,7 +77,7 @@ Restart Claude Desktop after saving.
 
 ### Claude Code
 
-Add to your project's `.mcp.json` (or `~/.claude/mcp.json` for global):
+Add to your project's `.mcp.json`:
 
 ```json
 {
@@ -102,6 +102,8 @@ claude mcp add obsidian-cli --transport stdio \
   -e OBSIDIAN_VAULT=MyVault \
   -- npx -y @joemugen/obsidian-cli-mcp
 ```
+
+The command saves the server for the current project only. Add `--scope user` to make it available in all your projects (Claude Code keeps it in `~/.claude.json`).
 
 ---
 

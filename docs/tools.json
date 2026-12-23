@@ -1,11 +1,11 @@
 {
   "source": "src/tools/**/*.tool.ts",
-  "count": 81,
+  "count": 93,
   "categories": [
     {
       "id": "notes",
       "label": "Notes",
-      "count": 12,
+      "count": 13,
       "tools": [
         {
           "name": "obsidian_append_note",
@@ -16,6 +16,11 @@
           "name": "obsidian_create_note",
           "title": "Create Note",
           "description": "Create a new Obsidian note with optional content or template"
+        },
+        {
+          "name": "obsidian_create_unique_note",
+          "title": "Create Unique Note",
+          "description": "Create a unique note (Zettelkasten-style, with a timestamp-based unique name) with optional content. Use this when the user asks for a unique note, a Zettelkasten note, or a new note whose name must never collide. Requires the \"Unique note creator\" core plugin: if it is disabled, the CLI error is returned with isError:true."
         },
         {
           "name": "obsidian_delete_note",
@@ -401,7 +406,7 @@
     {
       "id": "workspace",
       "label": "Workspace",
-      "count": 3,
+      "count": 7,
       "tools": [
         {
           "name": "obsidian_daily_path",
@@ -409,9 +414,29 @@
           "description": "Get the file path where today's daily note would be created, without creating it. Use this when the user wants to know the daily note path or folder location."
         },
         {
+          "name": "obsidian_delete_workspace",
+          "title": "Delete Workspace",
+          "description": "Delete a saved workspace. This cannot be undone. Use this when the user explicitly asks to delete or remove a saved workspace. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
           "name": "obsidian_list_tabs",
           "title": "List Tabs",
           "description": "List all currently open tabs in Obsidian. Use this when the user asks about open tabs, currently viewed notes, or the tab bar."
+        },
+        {
+          "name": "obsidian_list_workspaces",
+          "title": "List Workspaces",
+          "description": "List the saved workspaces (named window and pane layouts) of the vault. Use this when the user asks which workspaces exist or before loading or deleting one. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_load_workspace",
+          "title": "Load Workspace",
+          "description": "Load a saved workspace, replacing the current window and pane layout. Use this when the user asks to switch to, restore or open a saved workspace. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_save_workspace",
+          "title": "Save Workspace",
+          "description": "Save the current window and pane layout as a named workspace. Use this when the user asks to save, store or snapshot the current workspace layout. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true."
         },
         {
           "name": "obsidian_workspace",
@@ -530,6 +555,55 @@
           "name": "obsidian_query_base",
           "title": "Query Base",
           "description": "Query items from an Obsidian Base, optionally filtered by view"
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "label": "Publish",
+      "count": 6,
+      "tools": [
+        {
+          "name": "obsidian_publish_add",
+          "title": "Publish Add",
+          "description": "Add a note to Obsidian Publish; this can make the note publicly visible on the published site. Use this only when the user explicitly asks to publish a note. file or path is required, the active note is never used. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_publish_list",
+          "title": "Publish List",
+          "description": "List the notes of the vault that are on Obsidian Publish. Use this when the user asks which notes are published. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_publish_open",
+          "title": "Publish Open",
+          "description": "Open a note on its Obsidian Publish site. Use this when the user asks to open or view the published version of a note. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_publish_remove",
+          "title": "Publish Remove",
+          "description": "Remove a note from Obsidian Publish so it is no longer part of the published site. Use this when the user asks to unpublish a note. file or path is required, the active note is never used. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_publish_site",
+          "title": "Publish Site",
+          "description": "Show the Obsidian Publish site of the vault. Use this when the user asks about the publish site or its address. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_publish_status",
+          "title": "Publish Status",
+          "description": "Show the Obsidian Publish status of the vault, such as notes with pending changes. Use this when the user asks what is new, changed or waiting to be published. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "label": "Web",
+      "count": 1,
+      "tools": [
+        {
+          "name": "obsidian_open_web",
+          "title": "Open Web Page",
+          "description": "Open a URL in the Obsidian web viewer. Use this when the user asks to open a web page or a link inside Obsidian. Requires the Web viewer core plugin: if it is disabled, the CLI error is returned with isError:true."
         }
       ]
     }
