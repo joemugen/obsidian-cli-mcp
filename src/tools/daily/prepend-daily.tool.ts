@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { ObsidianCliService } from '../../services/obsidian-cli.service.js'
 
-type PrependDailyParams = { content: string; inline: boolean | undefined; vault: string | undefined }
+type PrependDailyParams = { content: string; inline: boolean | undefined; vault: string | undefined; raw: boolean | undefined }
 
 export async function prependDailyHandler(params: PrependDailyParams, cli: ObsidianCliService) {
   try {
@@ -23,6 +23,7 @@ export function registerPrependDailyTool(server: McpServer, cli: ObsidianCliServ
         content: z.string().describe('Content to prepend (required)'),
         inline: z.boolean().optional().describe('Prepend without trailing newline'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
+        raw: z.boolean().optional().describe('Keep backslashes as typed: literal \\n and \\t are NOT converted to newline/tab. Requires Obsidian CLI >= 1.16.'),
       },
     },
     (params) => prependDailyHandler(params, cli),

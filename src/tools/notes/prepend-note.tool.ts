@@ -8,6 +8,7 @@ type PrependNoteParams = {
   content: string
   inline: boolean | undefined
   vault: string | undefined
+  raw: boolean | undefined
 }
 
 export async function prependNoteHandler(params: PrependNoteParams, cli: ObsidianCliService) {
@@ -31,6 +32,7 @@ export function registerPrependNoteTool(server: McpServer, cli: ObsidianCliServi
         content: z.string().describe('Content to prepend (required)'),
         inline: z.boolean().optional().describe('Prepend without trailing newline'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
+        raw: z.boolean().optional().describe('Keep backslashes as typed: literal \\n and \\t are NOT converted to newline/tab. Requires Obsidian CLI >= 1.16.'),
       },
     },
     (params) => prependNoteHandler(params, cli),
