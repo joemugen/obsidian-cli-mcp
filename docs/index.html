@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light dark">
+  <title>obsidian-cli-mcp — give your AI agent the real Obsidian</title>
+  <meta name="description" content="An MCP server that drives the official Obsidian CLI, so your AI agent uses Obsidian's own engine (links, backlinks, properties, tags, tasks, Bases, File Recovery) instead of a reimplementation.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="obsidian-cli-mcp — give your AI agent the real Obsidian">
+  <meta property="og:description" content="Give your AI agent the real Obsidian, not just your markdown files. An MCP server that drives the official Obsidian CLI.">
+  <meta property="og:url" content="https://joemugen.github.io/obsidian-cli-mcp/">
+  <meta property="og:image" content="https://joemugen.github.io/obsidian-cli-mcp/assets/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="wrap">
+    <header class="site-header">
+      <a class="wordmark" href="#top" aria-label="obsidian-cli-mcp, back to top">obsidian-cli-mcp<span>_</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="#why">Why</a></li>
+          <li><a href="#demos">Demos</a></li>
+          <li><a href="#setup">Setup</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#tools">Tools</a></li>
+          <li><a href="https://github.com/joemugen/obsidian-cli-mcp">GitHub</a></li>
+        </ul>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main">
+    <div class="wrap">
+
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <h1 id="hero-title">Give your AI agent the real Obsidian, not just your markdown files.</h1>
+        <p class="lead">An MCP server that drives the official Obsidian CLI. Your agent works with Obsidian's own engine: link index, backlinks, unresolved links, typed properties, tags, tasks, Bases, File Recovery and Sync history.</p>
+
+        <div class="install">
+          <pre tabindex="0"><code id="install-cmd">npx -y @joemugen/obsidian-cli-mcp</code></pre>
+          <button type="button" class="copy" data-copy-target="install-cmd" aria-label="Copy the install command" hidden>Copy</button>
+        </div>
+        <span id="copy-status" class="visually-hidden" role="status"></span>
+
+        <div class="hero-links">
+          <a class="button" href="#setup">Set up your client</a>
+          <a class="button secondary" href="https://github.com/joemugen/obsidian-cli-mcp">View on GitHub</a>
+        </div>
+
+        <ul class="facts">
+          <li><!--count-->78<!--/count--> tools</li>
+          <li>Setup guides for Claude Code, Claude Desktop, Cursor and Zed</li>
+          <li>AGPL-3.0</li>
+        </ul>
+
+        <div class="callout">
+          <p><strong>The trade-off:</strong> the Obsidian desktop app must be running and the Obsidian CLI installed. If you need to reach a vault without the app, a filesystem server is the better fit.</p>
+        </div>
+      </section>
+
+      <section id="why" aria-labelledby="why-title">
+        <h2 id="why-title">Why not a filesystem MCP server?</h2>
+        <p class="lead">A server that only sees the files in your vault folder knows what is on disk. Obsidian knows more: what links where, what a property is, what a note looked like an hour ago. This server asks Obsidian instead of guessing.</p>
+
+        <div class="table-scroll" role="region" aria-label="Comparison table" tabindex="0">
+          <table>
+            <caption>A general description of the two approaches, not a review of any particular project.</caption>
+            <thead>
+              <tr>
+                <th scope="col">What the agent needs</th>
+                <th scope="col">A filesystem-only server</th>
+                <th scope="col">obsidian-cli-mcp</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Where answers come from</th>
+                <td>The files in the vault folder.</td>
+                <td>Obsidian itself, through its CLI.</td>
+              </tr>
+              <tr>
+                <th scope="row">Backlinks, orphans, unresolved links</th>
+                <td>Would have to parse every note and rebuild the link graph.</td>
+                <td>Read from Obsidian's own link index.</td>
+              </tr>
+              <tr>
+                <th scope="row">Renaming a note</th>
+                <td>Would have to find and rewrite every link itself.</td>
+                <td>Obsidian renames the note and updates its backlinks.</td>
+              </tr>
+              <tr>
+                <th scope="row">Finding a note by name</th>
+                <td>Needs its own matching rules.</td>
+                <td>Notes are addressed by name the way wikilinks are.</td>
+              </tr>
+              <tr>
+                <th scope="row">Properties</th>
+                <td>Edits the frontmatter text.</td>
+                <td>Sets typed properties: text, list, number, checkbox, date, datetime.</td>
+              </tr>
+              <tr>
+                <th scope="row">Going back</th>
+                <td>Would need its own snapshots.</td>
+                <td>Restores versions from File Recovery, and from Sync history if you use Obsidian Sync.</td>
+              </tr>
+              <tr>
+                <th scope="row">Bases</th>
+                <td>Would have to evaluate Base files itself.</td>
+                <td>Lists Bases and their views, queries them, creates items.</td>
+              </tr>
+              <tr class="tradeoff">
+                <th scope="row">Obsidian running?</th>
+                <td>Not needed. Works headless, in CI, on a server.</td>
+                <td><strong>Required.</strong> The desktop app must be open and the CLI installed.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>File Recovery, Sync history and Bases need the matching Obsidian feature to be enabled in your vault.</p>
+      </section>
+
+      <section id="demos" aria-labelledby="demos-title">
+        <h2 id="demos-title">What it looks like</h2>
+        <p class="lead">Three short demos are on their way. Until they are recorded, here is what each one will show.</p>
+
+        <div class="demo-grid">
+          <article class="demo" aria-labelledby="demo-1">
+            <h3 id="demo-1">Find orphans and broken links</h3>
+            <div class="demo-slot"><div><span class="badge">Demo coming soon</span></div></div>
+            <p class="prompt">Example prompt: “Which notes have no incoming links, and which wikilinks are broken?”</p>
+            <p class="uses">Tools: <code>obsidian_list_orphans</code>, <code>obsidian_list_unresolved</code></p>
+          </article>
+
+          <article class="demo" aria-labelledby="demo-2">
+            <h3 id="demo-2">Let it write, then undo it</h3>
+            <div class="demo-slot"><div><span class="badge">Demo coming soon</span></div></div>
+            <p class="prompt">Example prompt: “Add a summary to my project note.” Then: “Undo that.”</p>
+            <p class="uses">Tools: <code>obsidian_append_note</code>, <code>obsidian_history_list</code>, <code>obsidian_history_restore</code></p>
+            <p class="needs">Needs the File Recovery plugin.</p>
+          </article>
+
+          <article class="demo" aria-labelledby="demo-3">
+            <h3 id="demo-3">Query a Base</h3>
+            <div class="demo-slot"><div><span class="badge">Demo coming soon</span></div></div>
+            <p class="prompt">Example prompt: “Show me what is in my Reading List base.”</p>
+            <p class="uses">Tools: <code>obsidian_list_bases</code>, <code>obsidian_list_base_views</code>, <code>obsidian_query_base</code></p>
+            <p class="needs">Needs the Obsidian Bases plugin.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="setup" aria-labelledby="setup-title">
+        <h2 id="setup-title">Set it up</h2>
+
+        <h3>Requirements</h3>
+        <ul class="plain">
+          <li>The <a href="https://obsidian.md">Obsidian</a> desktop app, running (macOS, Linux, Windows).</li>
+          <li>The Obsidian CLI installed. See the <a href="https://obsidian.md/help/cli">official CLI documentation</a>.</li>
+          <li>Node.js 22 or newer.</li>
+        </ul>
+        <p><strong>Platform notes:</strong> fully tested on macOS. Linux is supported. Windows support is untested: env var injection (<code>HOME</code>/<code>TMPDIR</code>) may behave differently, and contributions are welcome.</p>
+
+        <h3>Configuration</h3>
+        <div class="table-scroll" role="region" aria-label="Environment variables" tabindex="0">
+          <table>
+            <thead>
+              <tr><th scope="col">Variable</th><th scope="col">Description</th><th scope="col">Default</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><code>OBSIDIAN_BIN</code></th><td>Path to the Obsidian CLI binary</td><td><code>obsidian</code></td></tr>
+              <tr><th scope="row"><code>OBSIDIAN_VAULT</code></th><td>Default vault name</td><td>active vault</td></tr>
+              <tr><th scope="row"><code>MCP_TRANSPORT</code></th><td><code>stdio</code> or <code>http</code></td><td><code>stdio</code></td></tr>
+              <tr><th scope="row"><code>MCP_PORT</code></th><td>HTTP port (when <code>MCP_TRANSPORT=http</code>)</td><td><code>3000</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <p><strong>Important (macOS):</strong> always point <code>OBSIDIAN_BIN</code> to the Homebrew binary (<code>$(brew --prefix)/bin/obsidian</code>). The Homebrew binary flushes stdout to the pipe correctly; a plain app bundle symlink does not.</p>
+        </div>
+
+        <div class="setup-block" id="claude-code">
+          <h3>Claude Code</h3>
+          <p>Add to your project's <code>.mcp.json</code> (or <code>~/.claude/mcp.json</code> for global):</p>
+          <div class="code-with-copy">
+            <pre tabindex="0"><code id="cfg-claude-code">{
+  "mcpServers": {
+    "obsidian-cli": {
+      "command": "npx",
+      "args": ["-y", "@joemugen/obsidian-cli-mcp"],
+      "env": {
+        "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+        "OBSIDIAN_VAULT": "MyVault"
+      }
+    }
+  }
+}</code></pre>
+            <button type="button" class="copy" data-copy-target="cfg-claude-code" aria-label="Copy the Claude Code configuration" hidden>Copy</button>
+          </div>
+          <p>Or add it directly from the CLI:</p>
+          <div class="code-with-copy">
+            <pre tabindex="0"><code id="cmd-claude-code">claude mcp add obsidian-cli --transport stdio \
+  -e OBSIDIAN_BIN=/opt/homebrew/bin/obsidian \
+  -e OBSIDIAN_VAULT=MyVault \
+  -- npx -y @joemugen/obsidian-cli-mcp</code></pre>
+            <button type="button" class="copy" data-copy-target="cmd-claude-code" aria-label="Copy the claude mcp add command" hidden>Copy</button>
+          </div>
+        </div>
+
+        <div class="setup-block" id="claude-desktop">
+          <h3>Claude Desktop</h3>
+          <p>Edit the config file for your OS:</p>
+          <div class="table-scroll" role="region" aria-label="Claude Desktop config file locations" tabindex="0">
+            <table>
+              <thead>
+                <tr><th scope="col">OS</th><th scope="col">Path</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">macOS</th><td><code>~/Library/Application Support/Claude/claude_desktop_config.json</code></td></tr>
+                <tr><th scope="row">Linux</th><td><code>~/.config/Claude/claude_desktop_config.json</code></td></tr>
+                <tr><th scope="row">Windows</th><td><code>%APPDATA%\Claude\claude_desktop_config.json</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-with-copy">
+            <pre tabindex="0"><code id="cfg-claude-desktop">{
+  "mcpServers": {
+    "obsidian-cli": {
+      "command": "npx",
+      "args": ["-y", "@joemugen/obsidian-cli-mcp"],
+      "env": {
+        "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+        "OBSIDIAN_VAULT": "MyVault"
+      }
+    }
+  }
+}</code></pre>
+            <button type="button" class="copy" data-copy-target="cfg-claude-desktop" aria-label="Copy the Claude Desktop configuration" hidden>Copy</button>
+          </div>
+          <p>Restart Claude Desktop after saving.</p>
+        </div>
+
+        <div class="setup-block" id="cursor">
+          <h3>Cursor</h3>
+          <p>Edit <code>~/.cursor/mcp.json</code>:</p>
+          <div class="code-with-copy">
+            <pre tabindex="0"><code id="cfg-cursor">{
+  "mcpServers": {
+    "obsidian-cli": {
+      "command": "npx",
+      "args": ["-y", "@joemugen/obsidian-cli-mcp"],
+      "env": {
+        "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+        "OBSIDIAN_VAULT": "MyVault"
+      }
+    }
+  }
+}</code></pre>
+            <button type="button" class="copy" data-copy-target="cfg-cursor" aria-label="Copy the Cursor configuration" hidden>Copy</button>
+          </div>
+        </div>
+
+        <div class="setup-block" id="zed">
+          <h3>Zed</h3>
+          <p>Edit <code>~/.config/zed/settings.json</code>:</p>
+          <div class="code-with-copy">
+            <pre tabindex="0"><code id="cfg-zed">{
+  "context_servers": {
+    "obsidian-cli": {
+      "command": {
+        "path": "npx",
+        "args": ["-y", "@joemugen/obsidian-cli-mcp"],
+        "env": {
+          "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+          "OBSIDIAN_VAULT": "MyVault"
+        }
+      }
+    }
+  }
+}</code></pre>
+            <button type="button" class="copy" data-copy-target="cfg-zed" aria-label="Copy the Zed configuration" hidden>Copy</button>
+          </div>
+        </div>
+
+        <div class="setup-block" id="http">
+          <h3>HTTP transport (optional)</h3>
+          <p>For network or multi-client use. This runs from a checkout of the repository, after <code>npm run build</code>:</p>
+          <div class="code-with-copy">
+            <pre tabindex="0"><code id="cmd-http">MCP_TRANSPORT=http MCP_PORT=3000 \
+OBSIDIAN_BIN=/opt/homebrew/bin/obsidian \
+OBSIDIAN_VAULT=MyVault \
+node dist/index.js</code></pre>
+            <button type="button" class="copy" data-copy-target="cmd-http" aria-label="Copy the HTTP transport command" hidden>Copy</button>
+          </div>
+          <p>The server exposes a Streamable HTTP endpoint at <code>http://localhost:3000/mcp</code>.</p>
+          <div class="callout">
+            <p><strong>Read this before using it:</strong> the HTTP transport listens on all network interfaces (<code>0.0.0.0</code>) and has no authentication. Anyone who can reach the port can call every tool. Use it only on a network you trust, or stay on the default stdio transport.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">What runs where</h2>
+        <ul class="plain">
+          <li><strong>No telemetry.</strong> The server contains no analytics code and makes no network requests of its own.</li>
+          <li><strong>Local by default.</strong> It talks to Obsidian by running the Obsidian CLI on your machine. The default stdio transport opens no port.</li>
+          <li><strong>The optional HTTP transport is the exception.</strong> It opens a port on all interfaces with no authentication (see the warning above).</li>
+          <li><strong>Where your notes go next is up to your AI client.</strong> The server returns note content to the client you connect; what that client does with it is outside this project.</li>
+          <li><strong>Obsidian has its own network behaviour</strong>, for example Sync, and downloads when a community plugin or theme is installed through the install tools.</li>
+          <li><strong>The agent can change your vault.</strong> Tools create, move, rename and delete notes, set properties, run Obsidian commands and evaluate JavaScript inside Obsidian. Review what your client allows the agent to call.</li>
+        </ul>
+        <p>This describes the current code, which is open source: you can check it.</p>
+      </section>
+
+      <section id="tools" aria-labelledby="tools-title">
+        <h2 id="tools-title">Tools</h2>
+        <p class="lead"><!--count-->78<!--/count--> tools, listed from the source code. The same data is available as <a href="tools.json">tools.json</a>.</p>
+
+<!-- catalog:start -->
+<nav class="tool-nav" aria-label="Tool categories">
+<ul>
+<li><a href="#tools-notes">Notes</a> <span class="count">12</span></li>
+<li><a href="#tools-vault">Vault</a> <span class="count">8</span></li>
+<li><a href="#tools-search">Search</a> <span class="count">2</span></li>
+<li><a href="#tools-properties">Frontmatter</a> <span class="count">4</span></li>
+<li><a href="#tools-tags">Tags</a> <span class="count">2</span></li>
+<li><a href="#tools-links">Links</a> <span class="count">5</span></li>
+<li><a href="#tools-daily">Daily Notes</a> <span class="count">3</span></li>
+<li><a href="#tools-tasks">Tasks</a> <span class="count">2</span></li>
+<li><a href="#tools-templates">Templates</a> <span class="count">3</span></li>
+<li><a href="#tools-bookmarks">Bookmarks</a> <span class="count">2</span></li>
+<li><a href="#tools-plugins">Plugins</a> <span class="count">7</span></li>
+<li><a href="#tools-history">History</a> <span class="count">3</span></li>
+<li><a href="#tools-sync">Sync</a> <span class="count">5</span></li>
+<li><a href="#tools-workspace">Workspace</a> <span class="count">3</span></li>
+<li><a href="#tools-commands">Commands &amp; Hotkeys</a> <span class="count">4</span></li>
+<li><a href="#tools-themes">Themes</a> <span class="count">5</span></li>
+<li><a href="#tools-snippets">Snippets</a> <span class="count">4</span></li>
+<li><a href="#tools-bases">Bases</a> <span class="count">4</span></li>
+</ul>
+</nav>
+<section class="tool-group" id="tools-notes" aria-labelledby="tools-notes-title">
+<h3 id="tools-notes-title">Notes <span class="count">12</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_append_note</code> <span class="tool-title">Append to Note</span></dt>
+<dd>Append content to an existing Obsidian note</dd></div>
+<div class="tool"><dt><code>obsidian_create_note</code> <span class="tool-title">Create Note</span></dt>
+<dd>Create a new Obsidian note with optional content or template</dd></div>
+<div class="tool"><dt><code>obsidian_delete_note</code> <span class="tool-title">Delete Note</span></dt>
+<dd>Delete an Obsidian note (moves to trash by default)</dd></div>
+<div class="tool"><dt><code>obsidian_diff</code> <span class="tool-title">Diff Note Versions</span></dt>
+<dd>Compare two versions of a note or compare a note between two dates. Use this when the user wants to see changes, differences, or the history of modifications to a note.</dd></div>
+<div class="tool"><dt><code>obsidian_eval</code> <span class="tool-title">Evaluate JavaScript</span></dt>
+<dd>Execute a JavaScript expression in the Obsidian application context and return the result. Use this for advanced automation when the user wants to run custom JS code inside Obsidian.</dd></div>
+<div class="tool"><dt><code>obsidian_file_info</code> <span class="tool-title">File Info</span></dt>
+<dd>Get metadata and information about a note (path, size, dates, tags, links…)</dd></div>
+<div class="tool"><dt><code>obsidian_move_note</code> <span class="tool-title">Move Note</span></dt>
+<dd>Move or rename an Obsidian note to a new folder or path</dd></div>
+<div class="tool"><dt><code>obsidian_outline</code> <span class="tool-title">Note Outline</span></dt>
+<dd>Get the heading outline (table of contents) of a note</dd></div>
+<div class="tool"><dt><code>obsidian_prepend_note</code> <span class="tool-title">Prepend to Note</span></dt>
+<dd>Prepend content to an existing Obsidian note</dd></div>
+<div class="tool"><dt><code>obsidian_read_note</code> <span class="tool-title">Read Note</span></dt>
+<dd>Read the content of an Obsidian note by name or exact path</dd></div>
+<div class="tool"><dt><code>obsidian_rename_note</code> <span class="tool-title">Rename Note</span></dt>
+<dd>Rename a note (updates all backlinks automatically)</dd></div>
+<div class="tool"><dt><code>obsidian_wordcount</code> <span class="tool-title">Word Count</span></dt>
+<dd>Get the word and character count of a note</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-vault" aria-labelledby="tools-vault-title">
+<h3 id="tools-vault-title">Vault <span class="count">8</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_list_aliases</code> <span class="tool-title">List Aliases</span></dt>
+<dd>List all note aliases defined in frontmatter across the vault, or for a specific note. Use this when the user asks about aliases, alternative names, or note aliases.</dd></div>
+<div class="tool"><dt><code>obsidian_list_files</code> <span class="tool-title">List Files</span></dt>
+<dd>List files in the vault, optionally filtered by folder or extension</dd></div>
+<div class="tool"><dt><code>obsidian_list_folders</code> <span class="tool-title">List Folders</span></dt>
+<dd>List folders in the vault, optionally filtered by parent folder</dd></div>
+<div class="tool"><dt><code>obsidian_list_recents</code> <span class="tool-title">List Recent Files</span></dt>
+<dd>List recently opened files in Obsidian. Use this when the user asks about recent files, recently opened notes, or their browsing history.</dd></div>
+<div class="tool"><dt><code>obsidian_list_vaults</code> <span class="tool-title">List Vaults</span></dt>
+<dd>List all Obsidian vaults known to the application. Use this when the user asks which vaults are available, configured, or accessible.</dd></div>
+<div class="tool"><dt><code>obsidian_random_read</code> <span class="tool-title">Read Random Note</span></dt>
+<dd>Read a random note from the vault or from a specific folder. Use this when the user wants to discover a random note or explore the vault randomly.</dd></div>
+<div class="tool"><dt><code>obsidian_vault_info</code> <span class="tool-title">Vault Info</span></dt>
+<dd>Show information about the current Obsidian vault (name, path, file count)</dd></div>
+<div class="tool"><dt><code>obsidian_version</code> <span class="tool-title">Get Version</span></dt>
+<dd>Get the current version of Obsidian and the Obsidian CLI. Use this when the user asks about the Obsidian version or CLI version.</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-search" aria-labelledby="tools-search-title">
+<h3 id="tools-search-title">Search <span class="count">2</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_search</code> <span class="tool-title">Search Notes</span></dt>
+<dd>Search the vault for text, optionally limited to a folder</dd></div>
+<div class="tool"><dt><code>obsidian_search_context</code> <span class="tool-title">Search with Context</span></dt>
+<dd>Search the vault and return matching lines with surrounding context</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-properties" aria-labelledby="tools-properties-title">
+<h3 id="tools-properties-title">Frontmatter <span class="count">4</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_get_property</code> <span class="tool-title">Get Property</span></dt>
+<dd>Read the value of a frontmatter property from a note</dd></div>
+<div class="tool"><dt><code>obsidian_list_properties</code> <span class="tool-title">List Properties</span></dt>
+<dd>List frontmatter properties in the vault or for a specific note</dd></div>
+<div class="tool"><dt><code>obsidian_remove_property</code> <span class="tool-title">Remove Property</span></dt>
+<dd>Remove a frontmatter property from a note</dd></div>
+<div class="tool"><dt><code>obsidian_set_property</code> <span class="tool-title">Set Property</span></dt>
+<dd>Set a frontmatter property on a note</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-tags" aria-labelledby="tools-tags-title">
+<h3 id="tools-tags-title">Tags <span class="count">2</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_get_tag</code> <span class="tool-title">Get Tag</span></dt>
+<dd>Get info about a specific tag including occurrence count and files</dd></div>
+<div class="tool"><dt><code>obsidian_list_tags</code> <span class="tool-title">List Tags</span></dt>
+<dd>List all tags in the vault or in a specific note</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-links" aria-labelledby="tools-links-title">
+<h3 id="tools-links-title">Links <span class="count">5</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_list_backlinks</code> <span class="tool-title">List Backlinks</span></dt>
+<dd>List all notes that link to a given note</dd></div>
+<div class="tool"><dt><code>obsidian_list_deadends</code> <span class="tool-title">List Dead-end Links</span></dt>
+<dd>List notes that have outgoing links but no incoming links (dead-end notes)</dd></div>
+<div class="tool"><dt><code>obsidian_list_links</code> <span class="tool-title">List Links</span></dt>
+<dd>List outgoing links from a note</dd></div>
+<div class="tool"><dt><code>obsidian_list_orphans</code> <span class="tool-title">List Orphans</span></dt>
+<dd>List notes with no incoming links (orphaned notes)</dd></div>
+<div class="tool"><dt><code>obsidian_list_unresolved</code> <span class="tool-title">List Unresolved Links</span></dt>
+<dd>List all unresolved (broken) wikilinks in the vault</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-daily" aria-labelledby="tools-daily-title">
+<h3 id="tools-daily-title">Daily Notes <span class="count">3</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_append_daily</code> <span class="tool-title">Append to Daily Note</span></dt>
+<dd>Append content to today's daily note</dd></div>
+<div class="tool"><dt><code>obsidian_prepend_daily</code> <span class="tool-title">Prepend to Daily Note</span></dt>
+<dd>Prepend content to today's daily note</dd></div>
+<div class="tool"><dt><code>obsidian_read_daily</code> <span class="tool-title">Read Daily Note</span></dt>
+<dd>Read today's daily note content</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-tasks" aria-labelledby="tools-tasks-title">
+<h3 id="tools-tasks-title">Tasks <span class="count">2</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_list_tasks</code> <span class="tool-title">List Tasks</span></dt>
+<dd>List tasks in the vault, optionally filtered by completion status or file</dd></div>
+<div class="tool"><dt><code>obsidian_toggle_task</code> <span class="tool-title">Toggle Task</span></dt>
+<dd>Toggle the completion status of a task by line number</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-templates" aria-labelledby="tools-templates-title">
+<h3 id="tools-templates-title">Templates <span class="count">3</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_insert_template</code> <span class="tool-title">Insert Template</span></dt>
+<dd>Insert a template into the currently active note in Obsidian</dd></div>
+<div class="tool"><dt><code>obsidian_list_templates</code> <span class="tool-title">List Templates</span></dt>
+<dd>List all templates available in the vault</dd></div>
+<div class="tool"><dt><code>obsidian_read_template</code> <span class="tool-title">Read Template</span></dt>
+<dd>Read the content of a template, optionally resolving variables</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-bookmarks" aria-labelledby="tools-bookmarks-title">
+<h3 id="tools-bookmarks-title">Bookmarks <span class="count">2</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_add_bookmark</code> <span class="tool-title">Add Bookmark</span></dt>
+<dd>Add a bookmark for a file, folder, search query, or URL</dd></div>
+<div class="tool"><dt><code>obsidian_list_bookmarks</code> <span class="tool-title">List Bookmarks</span></dt>
+<dd>List all bookmarks saved in the Obsidian vault (starred items, pinned notes, folders, searches and URLs). Use this when the user asks about their bookmarks, starred notes, or saved items.</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-plugins" aria-labelledby="tools-plugins-title">
+<h3 id="tools-plugins-title">Plugins <span class="count">7</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_disable_plugin</code> <span class="tool-title">Disable Plugin</span></dt>
+<dd>Disable an installed plugin</dd></div>
+<div class="tool"><dt><code>obsidian_enable_plugin</code> <span class="tool-title">Enable Plugin</span></dt>
+<dd>Enable an installed plugin</dd></div>
+<div class="tool"><dt><code>obsidian_get_plugin</code> <span class="tool-title">Get Plugin</span></dt>
+<dd>Get information about a specific plugin by its id</dd></div>
+<div class="tool"><dt><code>obsidian_install_plugin</code> <span class="tool-title">Install Plugin</span></dt>
+<dd>Install a community plugin by its id</dd></div>
+<div class="tool"><dt><code>obsidian_list_plugins</code> <span class="tool-title">List Plugins</span></dt>
+<dd>List all installed community plugins in the Obsidian vault. Use this when the user asks which plugins are installed, available, or configured.</dd></div>
+<div class="tool"><dt><code>obsidian_list_plugins_enabled</code> <span class="tool-title">List Enabled Plugins</span></dt>
+<dd>List only the currently active/enabled community plugins in the Obsidian vault. Use this when the user asks which plugins are active, turned on, or currently running.</dd></div>
+<div class="tool"><dt><code>obsidian_uninstall_plugin</code> <span class="tool-title">Uninstall Plugin</span></dt>
+<dd>Uninstall a community plugin by its id</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-history" aria-labelledby="tools-history-title">
+<h3 id="tools-history-title">History <span class="count">3</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_history_list</code> <span class="tool-title">History List</span></dt>
+<dd>List all file versions tracked by the File Recovery plugin</dd></div>
+<div class="tool"><dt><code>obsidian_history_read</code> <span class="tool-title">History Read</span></dt>
+<dd>Read a specific version of a note from the File Recovery plugin history</dd></div>
+<div class="tool"><dt><code>obsidian_history_restore</code> <span class="tool-title">History Restore</span></dt>
+<dd>Restore a note to a specific version from the File Recovery plugin history</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-sync" aria-labelledby="tools-sync-title">
+<h3 id="tools-sync-title">Sync <span class="count">5</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_sync_deleted</code> <span class="tool-title">Sync Deleted</span></dt>
+<dd>List files deleted from the vault that are still in Obsidian Sync history</dd></div>
+<div class="tool"><dt><code>obsidian_sync_history</code> <span class="tool-title">Sync History</span></dt>
+<dd>List sync history versions for a file (requires Obsidian Sync)</dd></div>
+<div class="tool"><dt><code>obsidian_sync_read</code> <span class="tool-title">Sync Read</span></dt>
+<dd>Read a specific sync version of a file (requires Obsidian Sync)</dd></div>
+<div class="tool"><dt><code>obsidian_sync_restore</code> <span class="tool-title">Sync Restore</span></dt>
+<dd>Restore a file to a specific sync version (requires Obsidian Sync)</dd></div>
+<div class="tool"><dt><code>obsidian_sync_status</code> <span class="tool-title">Sync Status</span></dt>
+<dd>Get the current Obsidian Sync status (requires Obsidian Sync subscription)</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-workspace" aria-labelledby="tools-workspace-title">
+<h3 id="tools-workspace-title">Workspace <span class="count">3</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_daily_path</code> <span class="tool-title">Get Daily Note Path</span></dt>
+<dd>Get the file path where today's daily note would be created, without creating it. Use this when the user wants to know the daily note path or folder location.</dd></div>
+<div class="tool"><dt><code>obsidian_list_tabs</code> <span class="tool-title">List Tabs</span></dt>
+<dd>List all currently open tabs in Obsidian. Use this when the user asks about open tabs, currently viewed notes, or the tab bar.</dd></div>
+<div class="tool"><dt><code>obsidian_workspace</code> <span class="tool-title">Get Workspace</span></dt>
+<dd>Get the current Obsidian workspace layout including open panes and tabs. Use this when the user asks about the current workspace, open panes, or window layout.</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-commands" aria-labelledby="tools-commands-title">
+<h3 id="tools-commands-title">Commands &amp; Hotkeys <span class="count">4</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_execute_command</code> <span class="tool-title">Execute Command</span></dt>
+<dd>Execute an Obsidian command by its ID. Use this when the user wants to run a command, trigger an action, or execute something from the command palette.</dd></div>
+<div class="tool"><dt><code>obsidian_get_hotkey</code> <span class="tool-title">Get Hotkey</span></dt>
+<dd>Get the keyboard shortcut assigned to a specific Obsidian command. Use this when the user asks about the hotkey for a specific command or action.</dd></div>
+<div class="tool"><dt><code>obsidian_list_commands</code> <span class="tool-title">List Commands</span></dt>
+<dd>List all available Obsidian commands (command palette entries). Use this when the user asks about available commands, command palette, or what actions Obsidian can perform.</dd></div>
+<div class="tool"><dt><code>obsidian_list_hotkeys</code> <span class="tool-title">List Hotkeys</span></dt>
+<dd>List all configured keyboard shortcuts and hotkeys in Obsidian. Use this when the user asks about hotkeys, keyboard shortcuts, or key bindings.</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-themes" aria-labelledby="tools-themes-title">
+<h3 id="tools-themes-title">Themes <span class="count">5</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_get_theme</code> <span class="tool-title">Get Theme</span></dt>
+<dd>Get information about a specific installed Obsidian theme. Use this when the user asks about a particular theme or wants to see theme details.</dd></div>
+<div class="tool"><dt><code>obsidian_install_theme</code> <span class="tool-title">Install Theme</span></dt>
+<dd>Install a community theme from the Obsidian theme gallery. Use this when the user wants to install a new theme or add a visual style.</dd></div>
+<div class="tool"><dt><code>obsidian_list_themes</code> <span class="tool-title">List Themes</span></dt>
+<dd>List all installed Obsidian themes. Use this when the user asks about available themes, installed themes, or wants to browse visual styles.</dd></div>
+<div class="tool"><dt><code>obsidian_set_theme</code> <span class="tool-title">Set Theme</span></dt>
+<dd>Activate an Obsidian theme by name, or reset to the default theme by passing an empty name. Use this when the user wants to change, switch, or reset the Obsidian theme.</dd></div>
+<div class="tool"><dt><code>obsidian_uninstall_theme</code> <span class="tool-title">Uninstall Theme</span></dt>
+<dd>Uninstall an Obsidian theme. Use this when the user wants to remove or delete a theme.</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-snippets" aria-labelledby="tools-snippets-title">
+<h3 id="tools-snippets-title">Snippets <span class="count">4</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_disable_snippet</code> <span class="tool-title">Disable Snippet</span></dt>
+<dd>Disable a CSS snippet by name. Use this when the user wants to deactivate, turn off, or remove a CSS snippet.</dd></div>
+<div class="tool"><dt><code>obsidian_enable_snippet</code> <span class="tool-title">Enable Snippet</span></dt>
+<dd>Enable a CSS snippet by name. Use this when the user wants to activate, turn on, or apply a CSS snippet.</dd></div>
+<div class="tool"><dt><code>obsidian_list_snippets</code> <span class="tool-title">List Snippets</span></dt>
+<dd>List all CSS snippets installed in the Obsidian vault. Use this when the user asks about CSS snippets, custom styles, or installed style overrides.</dd></div>
+<div class="tool"><dt><code>obsidian_list_snippets_enabled</code> <span class="tool-title">List Enabled Snippets</span></dt>
+<dd>List only the currently active/enabled CSS snippets. Use this when the user asks which snippets are active, turned on, or currently applied.</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-bases" aria-labelledby="tools-bases-title">
+<h3 id="tools-bases-title">Bases <span class="count">4</span></h3>
+<dl>
+<div class="tool"><dt><code>obsidian_create_base_item</code> <span class="tool-title">Create Base Item</span></dt>
+<dd>Create a new item (note) in an Obsidian Base</dd></div>
+<div class="tool"><dt><code>obsidian_list_base_views</code> <span class="tool-title">List Base Views</span></dt>
+<dd>List all views defined in an Obsidian Base file</dd></div>
+<div class="tool"><dt><code>obsidian_list_bases</code> <span class="tool-title">List Bases</span></dt>
+<dd>List all Obsidian Bases files in the vault (requires Obsidian Bases plugin)</dd></div>
+<div class="tool"><dt><code>obsidian_query_base</code> <span class="tool-title">Query Base</span></dt>
+<dd>Query items from an Obsidian Base, optionally filtered by view</dd></div>
+</dl>
+</section>
+<!-- catalog:end -->
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <ul>
+        <li><a href="https://github.com/joemugen/obsidian-cli-mcp">Repository</a></li>
+        <li><a href="https://github.com/joemugen/obsidian-cli-mcp/blob/master/LICENSE">License: AGPL-3.0-only</a></li>
+        <li><a href="https://www.npmjs.com/package/@joemugen/obsidian-cli-mcp">npm</a></li>
+        <li><a href="https://github.com/joemugen/obsidian-cli-mcp/issues">Issues</a></li>
+        <li><a href="https://github.com/joemugen/obsidian-cli-mcp/blob/master/SECURITY.md">Security policy</a></li>
+      </ul>
+      <p>Not affiliated with or endorsed by Obsidian.</p>
+    </div>
+  </footer>
+
+  <script src="assets/copy.js"></script>
+</body>
+</html>

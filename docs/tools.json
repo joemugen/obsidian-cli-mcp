@@ -1,0 +1,522 @@
+{
+  "source": "src/tools/**/*.tool.ts",
+  "count": 78,
+  "categories": [
+    {
+      "id": "notes",
+      "label": "Notes",
+      "count": 12,
+      "tools": [
+        {
+          "name": "obsidian_append_note",
+          "title": "Append to Note",
+          "description": "Append content to an existing Obsidian note"
+        },
+        {
+          "name": "obsidian_create_note",
+          "title": "Create Note",
+          "description": "Create a new Obsidian note with optional content or template"
+        },
+        {
+          "name": "obsidian_delete_note",
+          "title": "Delete Note",
+          "description": "Delete an Obsidian note (moves to trash by default)"
+        },
+        {
+          "name": "obsidian_diff",
+          "title": "Diff Note Versions",
+          "description": "Compare two versions of a note or compare a note between two dates. Use this when the user wants to see changes, differences, or the history of modifications to a note."
+        },
+        {
+          "name": "obsidian_eval",
+          "title": "Evaluate JavaScript",
+          "description": "Execute a JavaScript expression in the Obsidian application context and return the result. Use this for advanced automation when the user wants to run custom JS code inside Obsidian."
+        },
+        {
+          "name": "obsidian_file_info",
+          "title": "File Info",
+          "description": "Get metadata and information about a note (path, size, dates, tags, links…)"
+        },
+        {
+          "name": "obsidian_move_note",
+          "title": "Move Note",
+          "description": "Move or rename an Obsidian note to a new folder or path"
+        },
+        {
+          "name": "obsidian_outline",
+          "title": "Note Outline",
+          "description": "Get the heading outline (table of contents) of a note"
+        },
+        {
+          "name": "obsidian_prepend_note",
+          "title": "Prepend to Note",
+          "description": "Prepend content to an existing Obsidian note"
+        },
+        {
+          "name": "obsidian_read_note",
+          "title": "Read Note",
+          "description": "Read the content of an Obsidian note by name or exact path"
+        },
+        {
+          "name": "obsidian_rename_note",
+          "title": "Rename Note",
+          "description": "Rename a note (updates all backlinks automatically)"
+        },
+        {
+          "name": "obsidian_wordcount",
+          "title": "Word Count",
+          "description": "Get the word and character count of a note"
+        }
+      ]
+    },
+    {
+      "id": "vault",
+      "label": "Vault",
+      "count": 8,
+      "tools": [
+        {
+          "name": "obsidian_list_aliases",
+          "title": "List Aliases",
+          "description": "List all note aliases defined in frontmatter across the vault, or for a specific note. Use this when the user asks about aliases, alternative names, or note aliases."
+        },
+        {
+          "name": "obsidian_list_files",
+          "title": "List Files",
+          "description": "List files in the vault, optionally filtered by folder or extension"
+        },
+        {
+          "name": "obsidian_list_folders",
+          "title": "List Folders",
+          "description": "List folders in the vault, optionally filtered by parent folder"
+        },
+        {
+          "name": "obsidian_list_recents",
+          "title": "List Recent Files",
+          "description": "List recently opened files in Obsidian. Use this when the user asks about recent files, recently opened notes, or their browsing history."
+        },
+        {
+          "name": "obsidian_list_vaults",
+          "title": "List Vaults",
+          "description": "List all Obsidian vaults known to the application. Use this when the user asks which vaults are available, configured, or accessible."
+        },
+        {
+          "name": "obsidian_random_read",
+          "title": "Read Random Note",
+          "description": "Read a random note from the vault or from a specific folder. Use this when the user wants to discover a random note or explore the vault randomly."
+        },
+        {
+          "name": "obsidian_vault_info",
+          "title": "Vault Info",
+          "description": "Show information about the current Obsidian vault (name, path, file count)"
+        },
+        {
+          "name": "obsidian_version",
+          "title": "Get Version",
+          "description": "Get the current version of Obsidian and the Obsidian CLI. Use this when the user asks about the Obsidian version or CLI version."
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "label": "Search",
+      "count": 2,
+      "tools": [
+        {
+          "name": "obsidian_search",
+          "title": "Search Notes",
+          "description": "Search the vault for text, optionally limited to a folder"
+        },
+        {
+          "name": "obsidian_search_context",
+          "title": "Search with Context",
+          "description": "Search the vault and return matching lines with surrounding context"
+        }
+      ]
+    },
+    {
+      "id": "properties",
+      "label": "Frontmatter",
+      "count": 4,
+      "tools": [
+        {
+          "name": "obsidian_get_property",
+          "title": "Get Property",
+          "description": "Read the value of a frontmatter property from a note"
+        },
+        {
+          "name": "obsidian_list_properties",
+          "title": "List Properties",
+          "description": "List frontmatter properties in the vault or for a specific note"
+        },
+        {
+          "name": "obsidian_remove_property",
+          "title": "Remove Property",
+          "description": "Remove a frontmatter property from a note"
+        },
+        {
+          "name": "obsidian_set_property",
+          "title": "Set Property",
+          "description": "Set a frontmatter property on a note"
+        }
+      ]
+    },
+    {
+      "id": "tags",
+      "label": "Tags",
+      "count": 2,
+      "tools": [
+        {
+          "name": "obsidian_get_tag",
+          "title": "Get Tag",
+          "description": "Get info about a specific tag including occurrence count and files"
+        },
+        {
+          "name": "obsidian_list_tags",
+          "title": "List Tags",
+          "description": "List all tags in the vault or in a specific note"
+        }
+      ]
+    },
+    {
+      "id": "links",
+      "label": "Links",
+      "count": 5,
+      "tools": [
+        {
+          "name": "obsidian_list_backlinks",
+          "title": "List Backlinks",
+          "description": "List all notes that link to a given note"
+        },
+        {
+          "name": "obsidian_list_deadends",
+          "title": "List Dead-end Links",
+          "description": "List notes that have outgoing links but no incoming links (dead-end notes)"
+        },
+        {
+          "name": "obsidian_list_links",
+          "title": "List Links",
+          "description": "List outgoing links from a note"
+        },
+        {
+          "name": "obsidian_list_orphans",
+          "title": "List Orphans",
+          "description": "List notes with no incoming links (orphaned notes)"
+        },
+        {
+          "name": "obsidian_list_unresolved",
+          "title": "List Unresolved Links",
+          "description": "List all unresolved (broken) wikilinks in the vault"
+        }
+      ]
+    },
+    {
+      "id": "daily",
+      "label": "Daily Notes",
+      "count": 3,
+      "tools": [
+        {
+          "name": "obsidian_append_daily",
+          "title": "Append to Daily Note",
+          "description": "Append content to today's daily note"
+        },
+        {
+          "name": "obsidian_prepend_daily",
+          "title": "Prepend to Daily Note",
+          "description": "Prepend content to today's daily note"
+        },
+        {
+          "name": "obsidian_read_daily",
+          "title": "Read Daily Note",
+          "description": "Read today's daily note content"
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "label": "Tasks",
+      "count": 2,
+      "tools": [
+        {
+          "name": "obsidian_list_tasks",
+          "title": "List Tasks",
+          "description": "List tasks in the vault, optionally filtered by completion status or file"
+        },
+        {
+          "name": "obsidian_toggle_task",
+          "title": "Toggle Task",
+          "description": "Toggle the completion status of a task by line number"
+        }
+      ]
+    },
+    {
+      "id": "templates",
+      "label": "Templates",
+      "count": 3,
+      "tools": [
+        {
+          "name": "obsidian_insert_template",
+          "title": "Insert Template",
+          "description": "Insert a template into the currently active note in Obsidian"
+        },
+        {
+          "name": "obsidian_list_templates",
+          "title": "List Templates",
+          "description": "List all templates available in the vault"
+        },
+        {
+          "name": "obsidian_read_template",
+          "title": "Read Template",
+          "description": "Read the content of a template, optionally resolving variables"
+        }
+      ]
+    },
+    {
+      "id": "bookmarks",
+      "label": "Bookmarks",
+      "count": 2,
+      "tools": [
+        {
+          "name": "obsidian_add_bookmark",
+          "title": "Add Bookmark",
+          "description": "Add a bookmark for a file, folder, search query, or URL"
+        },
+        {
+          "name": "obsidian_list_bookmarks",
+          "title": "List Bookmarks",
+          "description": "List all bookmarks saved in the Obsidian vault (starred items, pinned notes, folders, searches and URLs). Use this when the user asks about their bookmarks, starred notes, or saved items."
+        }
+      ]
+    },
+    {
+      "id": "plugins",
+      "label": "Plugins",
+      "count": 7,
+      "tools": [
+        {
+          "name": "obsidian_disable_plugin",
+          "title": "Disable Plugin",
+          "description": "Disable an installed plugin"
+        },
+        {
+          "name": "obsidian_enable_plugin",
+          "title": "Enable Plugin",
+          "description": "Enable an installed plugin"
+        },
+        {
+          "name": "obsidian_get_plugin",
+          "title": "Get Plugin",
+          "description": "Get information about a specific plugin by its id"
+        },
+        {
+          "name": "obsidian_install_plugin",
+          "title": "Install Plugin",
+          "description": "Install a community plugin by its id"
+        },
+        {
+          "name": "obsidian_list_plugins",
+          "title": "List Plugins",
+          "description": "List all installed community plugins in the Obsidian vault. Use this when the user asks which plugins are installed, available, or configured."
+        },
+        {
+          "name": "obsidian_list_plugins_enabled",
+          "title": "List Enabled Plugins",
+          "description": "List only the currently active/enabled community plugins in the Obsidian vault. Use this when the user asks which plugins are active, turned on, or currently running."
+        },
+        {
+          "name": "obsidian_uninstall_plugin",
+          "title": "Uninstall Plugin",
+          "description": "Uninstall a community plugin by its id"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "label": "History",
+      "count": 3,
+      "tools": [
+        {
+          "name": "obsidian_history_list",
+          "title": "History List",
+          "description": "List all file versions tracked by the File Recovery plugin"
+        },
+        {
+          "name": "obsidian_history_read",
+          "title": "History Read",
+          "description": "Read a specific version of a note from the File Recovery plugin history"
+        },
+        {
+          "name": "obsidian_history_restore",
+          "title": "History Restore",
+          "description": "Restore a note to a specific version from the File Recovery plugin history"
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "label": "Sync",
+      "count": 5,
+      "tools": [
+        {
+          "name": "obsidian_sync_deleted",
+          "title": "Sync Deleted",
+          "description": "List files deleted from the vault that are still in Obsidian Sync history"
+        },
+        {
+          "name": "obsidian_sync_history",
+          "title": "Sync History",
+          "description": "List sync history versions for a file (requires Obsidian Sync)"
+        },
+        {
+          "name": "obsidian_sync_read",
+          "title": "Sync Read",
+          "description": "Read a specific sync version of a file (requires Obsidian Sync)"
+        },
+        {
+          "name": "obsidian_sync_restore",
+          "title": "Sync Restore",
+          "description": "Restore a file to a specific sync version (requires Obsidian Sync)"
+        },
+        {
+          "name": "obsidian_sync_status",
+          "title": "Sync Status",
+          "description": "Get the current Obsidian Sync status (requires Obsidian Sync subscription)"
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "label": "Workspace",
+      "count": 3,
+      "tools": [
+        {
+          "name": "obsidian_daily_path",
+          "title": "Get Daily Note Path",
+          "description": "Get the file path where today's daily note would be created, without creating it. Use this when the user wants to know the daily note path or folder location."
+        },
+        {
+          "name": "obsidian_list_tabs",
+          "title": "List Tabs",
+          "description": "List all currently open tabs in Obsidian. Use this when the user asks about open tabs, currently viewed notes, or the tab bar."
+        },
+        {
+          "name": "obsidian_workspace",
+          "title": "Get Workspace",
+          "description": "Get the current Obsidian workspace layout including open panes and tabs. Use this when the user asks about the current workspace, open panes, or window layout."
+        }
+      ]
+    },
+    {
+      "id": "commands",
+      "label": "Commands & Hotkeys",
+      "count": 4,
+      "tools": [
+        {
+          "name": "obsidian_execute_command",
+          "title": "Execute Command",
+          "description": "Execute an Obsidian command by its ID. Use this when the user wants to run a command, trigger an action, or execute something from the command palette."
+        },
+        {
+          "name": "obsidian_get_hotkey",
+          "title": "Get Hotkey",
+          "description": "Get the keyboard shortcut assigned to a specific Obsidian command. Use this when the user asks about the hotkey for a specific command or action."
+        },
+        {
+          "name": "obsidian_list_commands",
+          "title": "List Commands",
+          "description": "List all available Obsidian commands (command palette entries). Use this when the user asks about available commands, command palette, or what actions Obsidian can perform."
+        },
+        {
+          "name": "obsidian_list_hotkeys",
+          "title": "List Hotkeys",
+          "description": "List all configured keyboard shortcuts and hotkeys in Obsidian. Use this when the user asks about hotkeys, keyboard shortcuts, or key bindings."
+        }
+      ]
+    },
+    {
+      "id": "themes",
+      "label": "Themes",
+      "count": 5,
+      "tools": [
+        {
+          "name": "obsidian_get_theme",
+          "title": "Get Theme",
+          "description": "Get information about a specific installed Obsidian theme. Use this when the user asks about a particular theme or wants to see theme details."
+        },
+        {
+          "name": "obsidian_install_theme",
+          "title": "Install Theme",
+          "description": "Install a community theme from the Obsidian theme gallery. Use this when the user wants to install a new theme or add a visual style."
+        },
+        {
+          "name": "obsidian_list_themes",
+          "title": "List Themes",
+          "description": "List all installed Obsidian themes. Use this when the user asks about available themes, installed themes, or wants to browse visual styles."
+        },
+        {
+          "name": "obsidian_set_theme",
+          "title": "Set Theme",
+          "description": "Activate an Obsidian theme by name, or reset to the default theme by passing an empty name. Use this when the user wants to change, switch, or reset the Obsidian theme."
+        },
+        {
+          "name": "obsidian_uninstall_theme",
+          "title": "Uninstall Theme",
+          "description": "Uninstall an Obsidian theme. Use this when the user wants to remove or delete a theme."
+        }
+      ]
+    },
+    {
+      "id": "snippets",
+      "label": "Snippets",
+      "count": 4,
+      "tools": [
+        {
+          "name": "obsidian_disable_snippet",
+          "title": "Disable Snippet",
+          "description": "Disable a CSS snippet by name. Use this when the user wants to deactivate, turn off, or remove a CSS snippet."
+        },
+        {
+          "name": "obsidian_enable_snippet",
+          "title": "Enable Snippet",
+          "description": "Enable a CSS snippet by name. Use this when the user wants to activate, turn on, or apply a CSS snippet."
+        },
+        {
+          "name": "obsidian_list_snippets",
+          "title": "List Snippets",
+          "description": "List all CSS snippets installed in the Obsidian vault. Use this when the user asks about CSS snippets, custom styles, or installed style overrides."
+        },
+        {
+          "name": "obsidian_list_snippets_enabled",
+          "title": "List Enabled Snippets",
+          "description": "List only the currently active/enabled CSS snippets. Use this when the user asks which snippets are active, turned on, or currently applied."
+        }
+      ]
+    },
+    {
+      "id": "bases",
+      "label": "Bases",
+      "count": 4,
+      "tools": [
+        {
+          "name": "obsidian_create_base_item",
+          "title": "Create Base Item",
+          "description": "Create a new item (note) in an Obsidian Base"
+        },
+        {
+          "name": "obsidian_list_base_views",
+          "title": "List Base Views",
+          "description": "List all views defined in an Obsidian Base file"
+        },
+        {
+          "name": "obsidian_list_bases",
+          "title": "List Bases",
+          "description": "List all Obsidian Bases files in the vault (requires Obsidian Bases plugin)"
+        },
+        {
+          "name": "obsidian_query_base",
+          "title": "Query Base",
+          "description": "Query items from an Obsidian Base, optionally filtered by view"
+        }
+      ]
+    }
+  ]
+}
