@@ -1,0 +1,753 @@
+{
+  "source": "src/tools/**/*.tool.ts",
+  "count": 100,
+  "optInCount": 15,
+  "categories": [
+    {
+      "id": "notes",
+      "label": "Notes",
+      "count": 13,
+      "tools": [
+        {
+          "name": "obsidian_append_note",
+          "title": "Append to Note",
+          "description": "Append content to an existing Obsidian note"
+        },
+        {
+          "name": "obsidian_create_note",
+          "title": "Create Note",
+          "description": "Create a new Obsidian note with optional content or template"
+        },
+        {
+          "name": "obsidian_create_unique_note",
+          "title": "Create Unique Note",
+          "description": "Create a unique note (Zettelkasten-style, with a timestamp-based unique name) with optional content. Use this when the user asks for a unique note, a Zettelkasten note, or a new note whose name must never collide. Requires the \"Unique note creator\" core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_delete_note",
+          "title": "Delete Note",
+          "description": "Delete an Obsidian note (moves to trash by default)"
+        },
+        {
+          "name": "obsidian_diff",
+          "title": "Diff Note Versions",
+          "description": "Compare two versions of a note or compare a note between two dates. Use this when the user wants to see changes, differences, or the history of modifications to a note."
+        },
+        {
+          "name": "obsidian_eval",
+          "title": "Evaluate JavaScript",
+          "description": "Execute a JavaScript expression in the Obsidian application context and return the result. Use this for advanced automation when the user wants to run custom JS code inside Obsidian."
+        },
+        {
+          "name": "obsidian_file_info",
+          "title": "File Info",
+          "description": "Get metadata and information about a note (path, size, dates, tags, links…)"
+        },
+        {
+          "name": "obsidian_move_note",
+          "title": "Move Note",
+          "description": "Move or rename an Obsidian note to a new folder or path"
+        },
+        {
+          "name": "obsidian_outline",
+          "title": "Note Outline",
+          "description": "Get the heading outline (table of contents) of a note"
+        },
+        {
+          "name": "obsidian_prepend_note",
+          "title": "Prepend to Note",
+          "description": "Prepend content to an existing Obsidian note"
+        },
+        {
+          "name": "obsidian_read_note",
+          "title": "Read Note",
+          "description": "Read the content of an Obsidian note by name or exact path"
+        },
+        {
+          "name": "obsidian_rename_note",
+          "title": "Rename Note",
+          "description": "Rename a note (updates all backlinks automatically)"
+        },
+        {
+          "name": "obsidian_wordcount",
+          "title": "Word Count",
+          "description": "Get the word and character count of a note"
+        }
+      ]
+    },
+    {
+      "id": "vault",
+      "label": "Vault",
+      "count": 9,
+      "tools": [
+        {
+          "name": "obsidian_folder_info",
+          "title": "Folder Info",
+          "description": "Get information about a folder in the vault: number of files, number of subfolders, or total size. Use this when the user asks how many notes a folder contains, how big a folder is, or wants an overview of a folder."
+        },
+        {
+          "name": "obsidian_list_aliases",
+          "title": "List Aliases",
+          "description": "List all note aliases defined in frontmatter across the vault, or for a specific note. Use this when the user asks about aliases, alternative names, or note aliases."
+        },
+        {
+          "name": "obsidian_list_files",
+          "title": "List Files",
+          "description": "List files in the vault, optionally filtered by folder or extension"
+        },
+        {
+          "name": "obsidian_list_folders",
+          "title": "List Folders",
+          "description": "List folders in the vault, optionally filtered by parent folder"
+        },
+        {
+          "name": "obsidian_list_recents",
+          "title": "List Recent Files",
+          "description": "List recently opened files in Obsidian. Use this when the user asks about recent files, recently opened notes, or their browsing history."
+        },
+        {
+          "name": "obsidian_list_vaults",
+          "title": "List Vaults",
+          "description": "List all Obsidian vaults known to the application. Use this when the user asks which vaults are available, configured, or accessible."
+        },
+        {
+          "name": "obsidian_random_read",
+          "title": "Read Random Note",
+          "description": "Read a random note from the vault or from a specific folder. Use this when the user wants to discover a random note or explore the vault randomly."
+        },
+        {
+          "name": "obsidian_vault_info",
+          "title": "Vault Info",
+          "description": "Show information about the current Obsidian vault (name, path, file count, folder count, size). Use info to return a single value."
+        },
+        {
+          "name": "obsidian_version",
+          "title": "Get Version",
+          "description": "Get the current version of Obsidian and the Obsidian CLI. Use this when the user asks about the Obsidian version or CLI version."
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "label": "Search",
+      "count": 3,
+      "tools": [
+        {
+          "name": "obsidian_open_search",
+          "title": "Open Search",
+          "description": "Open the search view of the Obsidian app, optionally with an initial query. Use this when the user asks to show the search results on screen. It changes what the user sees; to get the results as text, use obsidian_search instead."
+        },
+        {
+          "name": "obsidian_search",
+          "title": "Search Notes",
+          "description": "Search the vault for text, optionally limited to a folder"
+        },
+        {
+          "name": "obsidian_search_context",
+          "title": "Search with Context",
+          "description": "Search the vault and return matching lines with surrounding context"
+        }
+      ]
+    },
+    {
+      "id": "properties",
+      "label": "Frontmatter",
+      "count": 4,
+      "tools": [
+        {
+          "name": "obsidian_get_property",
+          "title": "Get Property",
+          "description": "Read the value of a frontmatter property from a note"
+        },
+        {
+          "name": "obsidian_list_properties",
+          "title": "List Properties",
+          "description": "List frontmatter properties in the vault or for a specific note"
+        },
+        {
+          "name": "obsidian_remove_property",
+          "title": "Remove Property",
+          "description": "Remove a frontmatter property from a note"
+        },
+        {
+          "name": "obsidian_set_property",
+          "title": "Set Property",
+          "description": "Set a frontmatter property on a note"
+        }
+      ]
+    },
+    {
+      "id": "tags",
+      "label": "Tags",
+      "count": 2,
+      "tools": [
+        {
+          "name": "obsidian_get_tag",
+          "title": "Get Tag",
+          "description": "Get info about a specific tag including occurrence count and files"
+        },
+        {
+          "name": "obsidian_list_tags",
+          "title": "List Tags",
+          "description": "List all tags in the vault or in a specific note"
+        }
+      ]
+    },
+    {
+      "id": "links",
+      "label": "Links",
+      "count": 5,
+      "tools": [
+        {
+          "name": "obsidian_list_backlinks",
+          "title": "List Backlinks",
+          "description": "List all notes that link to a given note"
+        },
+        {
+          "name": "obsidian_list_deadends",
+          "title": "List Dead-end Links",
+          "description": "List notes that have outgoing links but no incoming links (dead-end notes)"
+        },
+        {
+          "name": "obsidian_list_links",
+          "title": "List Links",
+          "description": "List outgoing links from a note"
+        },
+        {
+          "name": "obsidian_list_orphans",
+          "title": "List Orphans",
+          "description": "List notes with no incoming links (orphaned notes)"
+        },
+        {
+          "name": "obsidian_list_unresolved",
+          "title": "List Unresolved Links",
+          "description": "List all unresolved (broken) wikilinks in the vault"
+        }
+      ]
+    },
+    {
+      "id": "daily",
+      "label": "Daily Notes",
+      "count": 3,
+      "tools": [
+        {
+          "name": "obsidian_append_daily",
+          "title": "Append to Daily Note",
+          "description": "Append content to today's daily note"
+        },
+        {
+          "name": "obsidian_prepend_daily",
+          "title": "Prepend to Daily Note",
+          "description": "Prepend content to today's daily note"
+        },
+        {
+          "name": "obsidian_read_daily",
+          "title": "Read Daily Note",
+          "description": "Read today's daily note content"
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "label": "Tasks",
+      "count": 3,
+      "tools": [
+        {
+          "name": "obsidian_list_tasks",
+          "title": "List Tasks",
+          "description": "List tasks in the vault, optionally filtered by file, completion or custom status character. Scope it to the active file or the daily note, group results by file with line numbers (verbose), return only the count (total), or choose json, tsv or csv output. Use this when the user asks what is left to do, which tasks are in progress, or before obsidian_set_task to find the file and line of a task."
+        },
+        {
+          "name": "obsidian_set_task",
+          "title": "Set Task",
+          "description": "Change the state of a single task (checkbox) in a note. Address the task with ref=path:line, or with file/path plus line, or with daily plus line for the daily note. Provide exactly one of toggle (flip done/todo), done, todo, or status (any single status character such as \"/\" or \"-\"). Use this when the user wants to check off, reopen, toggle or set a custom status on a task; use obsidian_list_tasks first to find its file and line."
+        },
+        {
+          "name": "obsidian_toggle_task",
+          "title": "Toggle Task",
+          "description": "Toggle the completion status of a task by line number"
+        }
+      ]
+    },
+    {
+      "id": "templates",
+      "label": "Templates",
+      "count": 3,
+      "tools": [
+        {
+          "name": "obsidian_insert_template",
+          "title": "Insert Template",
+          "description": "Insert a template into the currently active note in Obsidian"
+        },
+        {
+          "name": "obsidian_list_templates",
+          "title": "List Templates",
+          "description": "List all templates available in the vault"
+        },
+        {
+          "name": "obsidian_read_template",
+          "title": "Read Template",
+          "description": "Read the content of a template, optionally resolving variables"
+        }
+      ]
+    },
+    {
+      "id": "bookmarks",
+      "label": "Bookmarks",
+      "count": 2,
+      "tools": [
+        {
+          "name": "obsidian_add_bookmark",
+          "title": "Add Bookmark",
+          "description": "Add a bookmark for a file, folder, search query, or URL"
+        },
+        {
+          "name": "obsidian_list_bookmarks",
+          "title": "List Bookmarks",
+          "description": "List all bookmarks saved in the Obsidian vault (starred items, pinned notes, folders, searches and URLs). Use this when the user asks about their bookmarks, starred notes, or saved items."
+        }
+      ]
+    },
+    {
+      "id": "plugins",
+      "label": "Plugins",
+      "count": 7,
+      "tools": [
+        {
+          "name": "obsidian_disable_plugin",
+          "title": "Disable Plugin",
+          "description": "Disable an installed plugin"
+        },
+        {
+          "name": "obsidian_enable_plugin",
+          "title": "Enable Plugin",
+          "description": "Enable an installed plugin"
+        },
+        {
+          "name": "obsidian_get_plugin",
+          "title": "Get Plugin",
+          "description": "Get information about a specific plugin by its id"
+        },
+        {
+          "name": "obsidian_install_plugin",
+          "title": "Install Plugin",
+          "description": "Install a community plugin by its id"
+        },
+        {
+          "name": "obsidian_list_plugins",
+          "title": "List Plugins",
+          "description": "List all installed community plugins in the Obsidian vault. Use this when the user asks which plugins are installed, available, or configured."
+        },
+        {
+          "name": "obsidian_list_plugins_enabled",
+          "title": "List Enabled Plugins",
+          "description": "List only the currently active/enabled community plugins in the Obsidian vault. Use this when the user asks which plugins are active, turned on, or currently running."
+        },
+        {
+          "name": "obsidian_uninstall_plugin",
+          "title": "Uninstall Plugin",
+          "description": "Uninstall a community plugin by its id"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "label": "History",
+      "count": 5,
+      "tools": [
+        {
+          "name": "obsidian_history_list",
+          "title": "History List",
+          "description": "List the files that have a version history in the File Recovery plugin (files, not versions). Use obsidian_history_versions to list the versions of one note."
+        },
+        {
+          "name": "obsidian_history_open",
+          "title": "History Open",
+          "description": "Open the File Recovery view of a note in the Obsidian app (requires the File Recovery plugin). Use this when the user asks to see the version history of a note on screen. It changes what the user sees; to get the versions as text, use obsidian_history_versions instead."
+        },
+        {
+          "name": "obsidian_history_read",
+          "title": "History Read",
+          "description": "Read a specific version of a note from the File Recovery plugin history. Use obsidian_history_versions first to list the available version numbers of the note."
+        },
+        {
+          "name": "obsidian_history_restore",
+          "title": "History Restore",
+          "description": "Restore a note to a specific version from the File Recovery plugin history. Use obsidian_history_versions first to list the available version numbers of the note."
+        },
+        {
+          "name": "obsidian_history_versions",
+          "title": "History Versions",
+          "description": "List the versions of a single note kept by the File Recovery plugin. Returns the note path, then one line per version: version number, date and size, where 1 is the most recent. Use this when the user wants to see the available versions of a note, or before obsidian_history_read or obsidian_history_restore to find the version number to pass."
+        }
+      ]
+    },
+    {
+      "id": "sync",
+      "label": "Sync",
+      "count": 6,
+      "tools": [
+        {
+          "name": "obsidian_sync_deleted",
+          "title": "Sync Deleted",
+          "description": "List files deleted from the vault that are still in Obsidian Sync history"
+        },
+        {
+          "name": "obsidian_sync_history",
+          "title": "Sync History",
+          "description": "List sync history versions for a file (requires Obsidian Sync)"
+        },
+        {
+          "name": "obsidian_sync_open",
+          "title": "Sync Open",
+          "description": "Open the Obsidian Sync version history of a note in the Obsidian app (requires Obsidian Sync). Use this when the user asks to see the sync history of a note on screen. It changes what the user sees; to get the versions as text, use obsidian_sync_history instead."
+        },
+        {
+          "name": "obsidian_sync_read",
+          "title": "Sync Read",
+          "description": "Read a specific sync version of a file (requires Obsidian Sync)"
+        },
+        {
+          "name": "obsidian_sync_restore",
+          "title": "Sync Restore",
+          "description": "Restore a file to a specific sync version (requires Obsidian Sync)"
+        },
+        {
+          "name": "obsidian_sync_status",
+          "title": "Sync Status",
+          "description": "Get the current Obsidian Sync status (requires Obsidian Sync subscription)"
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "label": "Workspace",
+      "count": 11,
+      "tools": [
+        {
+          "name": "obsidian_daily_path",
+          "title": "Get Daily Note Path",
+          "description": "Get the file path where today's daily note would be created, without creating it. Use this when the user wants to know the daily note path or folder location."
+        },
+        {
+          "name": "obsidian_delete_workspace",
+          "title": "Delete Workspace",
+          "description": "Delete a saved workspace. This cannot be undone. Use this when the user explicitly asks to delete or remove a saved workspace. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_list_tabs",
+          "title": "List Tabs",
+          "description": "List all currently open tabs in Obsidian. Use this when the user asks about open tabs, currently viewed notes, or the tab bar."
+        },
+        {
+          "name": "obsidian_list_workspaces",
+          "title": "List Workspaces",
+          "description": "List the saved workspaces (named window and pane layouts) of the vault. Use this when the user asks which workspaces exist or before loading or deleting one. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_load_workspace",
+          "title": "Load Workspace",
+          "description": "Load a saved workspace, replacing the current window and pane layout. Use this when the user asks to switch to, restore or open a saved workspace. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_open_daily",
+          "title": "Open Daily Note",
+          "description": "Open today's daily note in the Obsidian app, in a tab, a split or a window. Use this when the user asks to open or show the daily note on screen. The note is created if it does not exist yet. To get its path or content, use obsidian_daily_path or obsidian_read_daily instead."
+        },
+        {
+          "name": "obsidian_open_file",
+          "title": "Open File",
+          "description": "Open a file in the Obsidian app, optionally in a new tab. Use this when the user asks to open, show or bring up a note in Obsidian. It changes what the user sees on screen; to read the content, use obsidian_read_note instead."
+        },
+        {
+          "name": "obsidian_open_random",
+          "title": "Open Random Note",
+          "description": "Open a random note in the Obsidian app, from the whole vault or from a folder, optionally in a new tab. Use this when the user wants to see a random note on screen. It changes what the user sees; to get the content of a random note, use obsidian_random_read instead."
+        },
+        {
+          "name": "obsidian_open_tab",
+          "title": "Open Tab",
+          "description": "Open a new tab in the Obsidian app, optionally in a tab group, with a file or a view type. Use this when the user asks to open a new tab. It changes the layout the user sees; use obsidian_list_tabs to list the open tabs and their group IDs."
+        },
+        {
+          "name": "obsidian_save_workspace",
+          "title": "Save Workspace",
+          "description": "Save the current window and pane layout as a named workspace. Use this when the user asks to save, store or snapshot the current workspace layout. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_workspace",
+          "title": "Get Workspace",
+          "description": "Get the current Obsidian workspace layout including open panes and tabs. Use this when the user asks about the current workspace, open panes, or window layout."
+        }
+      ]
+    },
+    {
+      "id": "commands",
+      "label": "Commands & Hotkeys",
+      "count": 4,
+      "tools": [
+        {
+          "name": "obsidian_execute_command",
+          "title": "Execute Command",
+          "description": "Execute an Obsidian command by its ID. Use this when the user wants to run a command, trigger an action, or execute something from the command palette."
+        },
+        {
+          "name": "obsidian_get_hotkey",
+          "title": "Get Hotkey",
+          "description": "Get the keyboard shortcut assigned to a specific Obsidian command. Use this when the user asks about the hotkey for a specific command or action."
+        },
+        {
+          "name": "obsidian_list_commands",
+          "title": "List Commands",
+          "description": "List all available Obsidian commands (command palette entries). Use this when the user asks about available commands, command palette, or what actions Obsidian can perform."
+        },
+        {
+          "name": "obsidian_list_hotkeys",
+          "title": "List Hotkeys",
+          "description": "List all configured keyboard shortcuts and hotkeys in Obsidian. Use this when the user asks about hotkeys, keyboard shortcuts, or key bindings."
+        }
+      ]
+    },
+    {
+      "id": "themes",
+      "label": "Themes",
+      "count": 5,
+      "tools": [
+        {
+          "name": "obsidian_get_theme",
+          "title": "Get Theme",
+          "description": "Get information about a specific installed Obsidian theme. Use this when the user asks about a particular theme or wants to see theme details."
+        },
+        {
+          "name": "obsidian_install_theme",
+          "title": "Install Theme",
+          "description": "Install a community theme from the Obsidian theme gallery. Use this when the user wants to install a new theme or add a visual style."
+        },
+        {
+          "name": "obsidian_list_themes",
+          "title": "List Themes",
+          "description": "List all installed Obsidian themes. Use this when the user asks about available themes, installed themes, or wants to browse visual styles."
+        },
+        {
+          "name": "obsidian_set_theme",
+          "title": "Set Theme",
+          "description": "Activate an Obsidian theme by name, or reset to the default theme by passing an empty name. Use this when the user wants to change, switch, or reset the Obsidian theme."
+        },
+        {
+          "name": "obsidian_uninstall_theme",
+          "title": "Uninstall Theme",
+          "description": "Uninstall an Obsidian theme. Use this when the user wants to remove or delete a theme."
+        }
+      ]
+    },
+    {
+      "id": "snippets",
+      "label": "Snippets",
+      "count": 4,
+      "tools": [
+        {
+          "name": "obsidian_disable_snippet",
+          "title": "Disable Snippet",
+          "description": "Disable a CSS snippet by name. Use this when the user wants to deactivate, turn off, or remove a CSS snippet."
+        },
+        {
+          "name": "obsidian_enable_snippet",
+          "title": "Enable Snippet",
+          "description": "Enable a CSS snippet by name. Use this when the user wants to activate, turn on, or apply a CSS snippet."
+        },
+        {
+          "name": "obsidian_list_snippets",
+          "title": "List Snippets",
+          "description": "List all CSS snippets installed in the Obsidian vault. Use this when the user asks about CSS snippets, custom styles, or installed style overrides."
+        },
+        {
+          "name": "obsidian_list_snippets_enabled",
+          "title": "List Enabled Snippets",
+          "description": "List only the currently active/enabled CSS snippets. Use this when the user asks which snippets are active, turned on, or currently applied."
+        }
+      ]
+    },
+    {
+      "id": "bases",
+      "label": "Bases",
+      "count": 4,
+      "tools": [
+        {
+          "name": "obsidian_create_base_item",
+          "title": "Create Base Item",
+          "description": "Create a new item (note) in an Obsidian Base"
+        },
+        {
+          "name": "obsidian_list_base_views",
+          "title": "List Base Views",
+          "description": "List all views defined in an Obsidian Base file"
+        },
+        {
+          "name": "obsidian_list_bases",
+          "title": "List Bases",
+          "description": "List all Obsidian Bases files in the vault (requires Obsidian Bases plugin)"
+        },
+        {
+          "name": "obsidian_query_base",
+          "title": "Query Base",
+          "description": "Query items from an Obsidian Base, optionally filtered by view"
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "label": "Publish",
+      "count": 6,
+      "tools": [
+        {
+          "name": "obsidian_publish_add",
+          "title": "Publish Add",
+          "description": "Add a note to Obsidian Publish; this can make the note publicly visible on the published site. Use this only when the user explicitly asks to publish a note. file or path is required, the active note is never used. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_publish_list",
+          "title": "Publish List",
+          "description": "List the notes of the vault that are on Obsidian Publish. Use this when the user asks which notes are published. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_publish_open",
+          "title": "Publish Open",
+          "description": "Open a note on its Obsidian Publish site. Use this when the user asks to open or view the published version of a note. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_publish_remove",
+          "title": "Publish Remove",
+          "description": "Remove a note from Obsidian Publish so it is no longer part of the published site. Use this when the user asks to unpublish a note. file or path is required, the active note is never used. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_publish_site",
+          "title": "Publish Site",
+          "description": "Show the Obsidian Publish site of the vault. Use this when the user asks about the publish site or its address. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_publish_status",
+          "title": "Publish Status",
+          "description": "Show the Obsidian Publish status of the vault, such as notes with pending changes. Use this when the user asks what is new, changed or waiting to be published. Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true."
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "label": "Web viewer",
+      "count": 1,
+      "tools": [
+        {
+          "name": "obsidian_open_web",
+          "title": "Open Web Page",
+          "description": "Open a URL in the Obsidian web viewer. Use this when the user asks to open a web page or a link inside Obsidian. Requires the Web viewer core plugin: if it is disabled, the CLI error is returned with isError:true."
+        }
+      ]
+    },
+    {
+      "id": "dev",
+      "label": "Developer",
+      "count": 11,
+      "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS",
+      "tools": [
+        {
+          "name": "obsidian_dev_cdp",
+          "title": "Dev CDP Command",
+          "description": "SENSITIVE: runs an arbitrary Chrome DevTools Protocol command against the Obsidian app (developer tool, opt-in). It can read or change anything the app can reach, including running code and reading page content. Only call it when the user explicitly asks for a specific CDP method, and never to work around another tool. Use this when the user asks to call a CDP method such as Runtime.evaluate or Page.captureScreenshot.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_console",
+          "title": "Dev Console",
+          "description": "Show the console messages captured in the Obsidian app (developer tool, opt-in). Use this when the user asks to see console output, logs or warnings while debugging a plugin, a theme or a snippet. Pass clear to empty the console buffer.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_css",
+          "title": "Dev CSS Inspect",
+          "description": "Inspect the CSS rules applied to an element of the Obsidian app, with their source locations (developer tool, opt-in). Use this when the user asks which stylesheet, theme or snippet sets a style, or why an element looks the way it does.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_debug",
+          "title": "Dev Debugger",
+          "description": "Attach or detach the Chrome DevTools Protocol debugger of the Obsidian app (developer tool, opt-in). Use this when the user asks to attach or detach the debugger. Changes the state of the running app: detach it when the session is over.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_dom",
+          "title": "Dev DOM Query",
+          "description": "Query DOM elements of the Obsidian app with a CSS selector (developer tool, opt-in). Use this when the user asks to inspect the interface, find an element, read its HTML, text, attribute or computed CSS value. Returns the first match unless all is set.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_errors",
+          "title": "Dev Errors",
+          "description": "Show the JavaScript errors captured in the Obsidian app (developer tool, opt-in). Use this when the user asks what errors Obsidian or a plugin has thrown. Pass clear to empty the error buffer.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_mobile",
+          "title": "Dev Mobile Emulation",
+          "description": "Enable or disable the mobile emulation of the Obsidian app (developer tool, opt-in). Use this when the user asks to test a plugin, a theme or a snippet in the mobile layout. Changes the state of the running app: disable it when the session is over.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_screenshot",
+          "title": "Dev Screenshot",
+          "description": "SENSITIVE: takes a screenshot of the Obsidian app and writes the image file to disk (developer tool, opt-in). The image can show note content, and an existing file at the target path may be overwritten. Only call it when the user explicitly asks for a screenshot. Use this when the user asks to capture the Obsidian window.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_startup",
+          "title": "Dev Start-up Time",
+          "description": "Show the start-up time breakdown of the Obsidian app (developer tool, opt-in). Use this when the user asks why Obsidian starts slowly or which plugin slows the start-up down.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_devtools",
+          "title": "Toggle Dev Tools",
+          "description": "Toggle the Electron developer tools window of the Obsidian app (developer tool, opt-in). Use this when the user asks to open or close the developer tools. It acts on the visible app window, and calling it again reverses it.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_reload_plugin",
+          "title": "Reload Plugin",
+          "description": "Reload a plugin in the running Obsidian app (developer tool, opt-in). Use this when the user is developing a plugin and wants to pick up a new build without restarting Obsidian. The plugin code runs again, and its in-memory state is lost.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "label": "App lifecycle",
+      "count": 4,
+      "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS",
+      "tools": [
+        {
+          "name": "obsidian_plugins_restrict",
+          "title": "Restricted Mode",
+          "description": "Check, enable or disable restricted mode, which turns the community plugins off (app lifecycle tool, opt-in). Omit enabled to only check the current mode. Only change it when the user explicitly asks: enabling it stops every community plugin in the running app, and disabling it lets community plugins run.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_reload_vault",
+          "title": "Reload Vault",
+          "description": "Reload the vault in the running Obsidian app (app lifecycle tool, opt-in). Only call it when the user explicitly asks to reload the vault or the app. The app window restarts its plugins and panes, so any in-memory plugin state is lost.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_restart_app",
+          "title": "Restart App",
+          "description": "Restart the whole Obsidian app (app lifecycle tool, opt-in). Only call it when the user explicitly asks to restart Obsidian, never to work around another tool. Every window closes and the app is unreachable until it is back, so the other Obsidian tools can fail in the meantime. To refresh only the vault, use obsidian_reload_vault.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_sync_toggle",
+          "title": "Pause or Resume Sync",
+          "description": "Pause or resume Obsidian Sync (app lifecycle tool, opt-in; requires Obsidian Sync). Only call it when the user explicitly asks to pause or resume sync. While sync is paused this vault stops exchanging changes with the other devices: resume it when the user is done.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        }
+      ]
+    }
+  ]
+}

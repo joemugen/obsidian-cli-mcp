@@ -33,6 +33,8 @@ npm run lint          # ESLint
 npm run format        # Prettier
 ```
 
+> **Tool catalog:** the landing page lists the tools from the source. If you change a tool's name, title or description, or register a tool, `docs/tools.json` and `docs/index.html` must be regenerated (`node scripts/gen-catalog.mjs`) and committed with the change; `npm test` fails until they are. To have git do it at each commit, run `git config core.hooksPath .githooks` once in your clone.
+
 > **Requirement:** Obsidian must be running locally for end-to-end manual tests.
 > If `obsidian` is not in your `PATH`, point `OBSIDIAN_BIN` to the registered CLI — see [README](./README.md#configuration).
 

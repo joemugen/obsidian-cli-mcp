@@ -1,0 +1,17 @@
+#!/bin/sh
+# Keeps the landing page tool catalog in step with the tool definitions.
+# When a tool file or server.ts is part of the commit, regenerate docs/tools.json and
+# docs/index.html and stage them. Enable once per clone: git config core.hooksPath .githooks
+set -e
+
+git diff --cached --name-only --diff-filter=ACMRD |
+  grep -Eq '^src/(tools/.+\.tool\.ts|server\.ts)$' || exit 0
+
+if ! git diff --quiet -- docs/tools.json docs/index.html; then
+  echo 'pre-commit: docs/tools.json or docs/index.html have unstaged changes.' >&2
+  echo 'Stage or discard them, then commit again. Nothing was overwritten.' >&2
+  exit 1
+fi
+
+node scripts/gen-catalog.mjs
+git add docs/tools.json docs/index.html

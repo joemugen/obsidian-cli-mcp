@@ -37,6 +37,7 @@ npm install -g @joemugen/obsidian-cli-mcp
 | `OBSIDIAN_VAULT` | Default vault name | active vault |
 | `MCP_TRANSPORT` | `stdio` or `http` | `stdio` |
 | `MCP_PORT` | HTTP port (when `MCP_TRANSPORT=http`) | `3000` |
+| `MCP_HOST` | Address the HTTP server listens on (when `MCP_TRANSPORT=http`) | `127.0.0.1` |
 | `OBSIDIAN_ENABLE_DEV_TOOLS` | Set to `1` to register the [developer tools](#opt-in-developer-tools) and the [app lifecycle tools](#app-lifecycle-tools-same-opt-in) | unset (tools absent) |
 
 > **Tip:** apps started from the Dock, Finder or a desktop launcher (Claude Desktop, for example) do not always see your shell `PATH`. Set `OBSIDIAN_BIN` to the absolute path of the registered CLI: `/usr/local/bin/obsidian` on macOS, `~/.local/bin/obsidian` on Linux (expanded to a full path, e.g. `/home/you/.local/bin/obsidian`). The examples below use the macOS path.
@@ -76,7 +77,7 @@ Restart Claude Desktop after saving.
 
 ### Claude Code
 
-Add to your project's `.mcp.json` (or `~/.claude/mcp.json` for global):
+Add to your project's `.mcp.json`:
 
 ```json
 {
@@ -101,6 +102,8 @@ claude mcp add obsidian-cli --transport stdio \
   -e OBSIDIAN_VAULT=MyVault \
   -- npx -y @joemugen/obsidian-cli-mcp
 ```
+
+The command saves the server for the current project only. Add `--scope user` to make it available in all your projects (Claude Code keeps it in `~/.claude.json`).
 
 ---
 
@@ -159,6 +162,8 @@ node dist/index.js
 
 The server exposes a Streamable HTTP endpoint at `http://localhost:3000/mcp`.
 
+It listens on `127.0.0.1` by default, so only programs on your machine can reach it. It has no authentication: set `MCP_HOST=0.0.0.0` only on a network you trust, because anyone who can reach the port can then call every tool.
+
 ---
 
 ## Writing content: the `raw` option
@@ -190,7 +195,7 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 }
 ```
 
-- **Two tools are sensitive.** `obsidian_dev_cdp` runs an arbitrary Chrome DevTools Protocol command against the app, and `obsidian_dev_screenshot` writes an image file to disk. Their descriptions say so and ask the model to call them only on an explicit request. Enable the variable only for clients and sessions you trust. The HTTP transport listens on all interfaces without authentication: with `MCP_TRANSPORT=http`, every client that can reach the port gets these tools.
+- **Two tools are sensitive.** `obsidian_dev_cdp` runs an arbitrary Chrome DevTools Protocol command against the app, and `obsidian_dev_screenshot` writes an image file to disk. Their descriptions say so and ask the model to call them only on an explicit request. Enable the variable only for clients and sessions you trust. The HTTP transport has no authentication and listens on `127.0.0.1` by default: with `MCP_TRANSPORT=http`, every program on your machine gets these tools, and every machine that can reach the port if you set `MCP_HOST=0.0.0.0`.
 - **Some tools change the state of the running app**: `obsidian_dev_debug` (debugger), `obsidian_dev_mobile` (mobile emulation), `obsidian_devtools` (dev tools window) and `obsidian_reload_plugin`, plus `clear` on `obsidian_dev_console` and `obsidian_dev_errors` (empties the buffer).
 - Boolean options (`clear`, `total`, `text`, …) are sent to the CLI as bare flags, and `obsidian_dev_debug` / `obsidian_dev_mobile` send a bare `on` or `off`.
 - Parameters were checked against Obsidian CLI 1.16.2.

@@ -1,8 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { FastifyInstance } from 'fastify'
 
-export async function startHttpTransport(server: McpServer, port: number): Promise<void> {
+export async function startHttpTransport(
+  server: McpServer,
+  port: number,
+  host = '127.0.0.1',
+): Promise<FastifyInstance> {
   const { default: Fastify } = await import('fastify')
   const app = Fastify()
 
@@ -54,6 +59,9 @@ export async function startHttpTransport(server: McpServer, port: number): Promi
     transports.delete(sessionId)
   })
 
-  await app.listen({ port, host: '0.0.0.0' })
-  console.error(`MCP HTTP server listening on port ${port}`)
+  await app.listen({ port, host })
+  const [address] = app.addresses()
+  console.error(`MCP HTTP server listening on ${address.address}:${address.port}`)
+
+  return app
 }
