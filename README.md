@@ -38,7 +38,7 @@ npm install -g @joemugen/obsidian-cli-mcp
 | `MCP_TRANSPORT` | `stdio` or `http` | `stdio` |
 | `MCP_PORT` | HTTP port (when `MCP_TRANSPORT=http`) | `3000` |
 
-> **Important (macOS):** always point `OBSIDIAN_BIN` to the Homebrew binary (`$(brew --prefix)/bin/obsidian`). The Homebrew binary flushes stdout to the pipe correctly; a plain app bundle symlink does not.
+> **Tip:** apps started from the Dock, Finder or a desktop launcher (Claude Desktop, for example) do not always see your shell `PATH`. Set `OBSIDIAN_BIN` to the absolute path of the registered CLI: `/usr/local/bin/obsidian` on macOS, `~/.local/bin/obsidian` on Linux (expanded to a full path, e.g. `/home/you/.local/bin/obsidian`). The examples below use the macOS path.
 
 ---
 
@@ -61,7 +61,7 @@ Edit the config file for your OS:
       "command": "npx",
       "args": ["-y", "@joemugen/obsidian-cli-mcp"],
       "env": {
-        "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+        "OBSIDIAN_BIN": "/usr/local/bin/obsidian",
         "OBSIDIAN_VAULT": "MyVault"
       }
     }
@@ -84,7 +84,7 @@ Add to your project's `.mcp.json` (or `~/.claude/mcp.json` for global):
       "command": "npx",
       "args": ["-y", "@joemugen/obsidian-cli-mcp"],
       "env": {
-        "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+        "OBSIDIAN_BIN": "/usr/local/bin/obsidian",
         "OBSIDIAN_VAULT": "MyVault"
       }
     }
@@ -96,7 +96,7 @@ Or add it directly from the CLI:
 
 ```bash
 claude mcp add obsidian-cli --transport stdio \
-  -e OBSIDIAN_BIN=/opt/homebrew/bin/obsidian \
+  -e OBSIDIAN_BIN=/usr/local/bin/obsidian \
   -e OBSIDIAN_VAULT=MyVault \
   -- npx -y @joemugen/obsidian-cli-mcp
 ```
@@ -114,7 +114,7 @@ Edit `~/.cursor/mcp.json`:
       "command": "npx",
       "args": ["-y", "@joemugen/obsidian-cli-mcp"],
       "env": {
-        "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+        "OBSIDIAN_BIN": "/usr/local/bin/obsidian",
         "OBSIDIAN_VAULT": "MyVault"
       }
     }
@@ -136,7 +136,7 @@ Edit `~/.config/zed/settings.json`:
         "path": "npx",
         "args": ["-y", "@joemugen/obsidian-cli-mcp"],
         "env": {
-          "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+          "OBSIDIAN_BIN": "/usr/local/bin/obsidian",
           "OBSIDIAN_VAULT": "MyVault"
         }
       }
@@ -151,7 +151,7 @@ Edit `~/.config/zed/settings.json`:
 
 ```bash
 MCP_TRANSPORT=http MCP_PORT=3000 \
-OBSIDIAN_BIN=/opt/homebrew/bin/obsidian \
+OBSIDIAN_BIN=/usr/local/bin/obsidian \
 OBSIDIAN_VAULT=MyVault \
 node dist/index.js
 ```
