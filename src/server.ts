@@ -93,11 +93,17 @@ import { registerPublishOpenTool } from './tools/publish/publish-open.tool.js'
 import { registerPublishRemoveTool } from './tools/publish/publish-remove.tool.js'
 import { registerPublishSiteTool } from './tools/publish/publish-site.tool.js'
 import { registerPublishStatusTool } from './tools/publish/publish-status.tool.js'
+import { registerOptInToolGroups, type OptInToolGroup } from './opt-in-tool-groups.js'
+import { registerDevTools } from './tools/dev/register-dev-tools.js'
 
-export function createServer(): McpServer {
+const OPT_IN_TOOL_GROUPS: readonly OptInToolGroup[] = [
+  { envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerDevTools },
+]
+
+export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
   const cli = new ObsidianCliService(
-    process.env['OBSIDIAN_BIN'] ?? 'obsidian',
-    process.env['OBSIDIAN_VAULT'] || undefined,
+    env['OBSIDIAN_BIN'] ?? 'obsidian',
+    env['OBSIDIAN_VAULT'] || undefined,
   )
 
   const server = new McpServer({ name: 'obsidian-cli-mcp', version: '0.1.0' })
@@ -195,6 +201,7 @@ export function createServer(): McpServer {
   registerPublishRemoveTool(server, cli)
   registerPublishSiteTool(server, cli)
   registerPublishStatusTool(server, cli)
+  registerOptInToolGroups(server, cli, OPT_IN_TOOL_GROUPS, env)
 
   return server
 }
