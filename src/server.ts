@@ -93,6 +93,9 @@ import { registerPublishOpenTool } from './tools/publish/publish-open.tool.js'
 import { registerPublishRemoveTool } from './tools/publish/publish-remove.tool.js'
 import { registerPublishSiteTool } from './tools/publish/publish-site.tool.js'
 import { registerPublishStatusTool } from './tools/publish/publish-status.tool.js'
+import { registerOpenFileTool } from './tools/workspace/open-file.tool.js'
+import { registerOpenRandomTool } from './tools/workspace/open-random.tool.js'
+import { registerOpenDailyTool } from './tools/workspace/open-daily.tool.js'
 import { registerOptInToolGroups, type OptInToolGroup } from './opt-in-tool-groups.js'
 import { registerDevTools } from './tools/dev/register-dev-tools.js'
 
@@ -201,6 +204,9 @@ export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
   registerPublishRemoveTool(server, cli)
   registerPublishSiteTool(server, cli)
   registerPublishStatusTool(server, cli)
+  registerOpenFileTool(server, cli)
+  registerOpenRandomTool(server, cli)
+  registerOpenDailyTool(server, cli)
   registerOptInToolGroups(server, cli, OPT_IN_TOOL_GROUPS, env)
 
   return server
