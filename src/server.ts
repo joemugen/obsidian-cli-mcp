@@ -102,9 +102,11 @@ import { registerHistoryOpenTool } from './tools/history/history-open.tool.js'
 import { registerSyncOpenTool } from './tools/sync/sync-open.tool.js'
 import { registerOptInToolGroups, type OptInToolGroup } from './opt-in-tool-groups.js'
 import { registerDevTools } from './tools/dev/register-dev-tools.js'
+import { registerLifecycleTools } from './tools/lifecycle/register-lifecycle-tools.js'
 
 const OPT_IN_TOOL_GROUPS: readonly OptInToolGroup[] = [
   { envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerDevTools },
+  { envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerLifecycleTools },
 ]
 
 export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
