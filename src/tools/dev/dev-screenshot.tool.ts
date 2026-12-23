@@ -23,7 +23,7 @@ export function registerDevScreenshotTool(server: McpServer, cli: ObsidianCliSer
         'Only call it when the user explicitly asks for a screenshot. ' +
         'Use this when the user asks to capture the Obsidian window.',
       inputSchema: {
-        path: z.string().optional().describe('Output file path. The CLI picks a default when omitted.'),
+        path: z.string().optional().describe('Output file path (optional)'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },
