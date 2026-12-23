@@ -1,6 +1,6 @@
 {
   "source": "src/tools/**/*.tool.ts",
-  "count": 78,
+  "count": 81,
   "categories": [
     {
       "id": "notes",
@@ -72,8 +72,13 @@
     {
       "id": "vault",
       "label": "Vault",
-      "count": 8,
+      "count": 9,
       "tools": [
+        {
+          "name": "obsidian_folder_info",
+          "title": "Folder Info",
+          "description": "Get information about a folder in the vault: number of files, number of subfolders, or total size. Use this when the user asks how many notes a folder contains, how big a folder is, or wants an overview of a folder."
+        },
         {
           "name": "obsidian_list_aliases",
           "title": "List Aliases",
@@ -107,7 +112,7 @@
         {
           "name": "obsidian_vault_info",
           "title": "Vault Info",
-          "description": "Show information about the current Obsidian vault (name, path, file count)"
+          "description": "Show information about the current Obsidian vault (name, path, file count, folder count, size). Use info to return a single value."
         },
         {
           "name": "obsidian_version",
@@ -234,12 +239,17 @@
     {
       "id": "tasks",
       "label": "Tasks",
-      "count": 2,
+      "count": 3,
       "tools": [
         {
           "name": "obsidian_list_tasks",
           "title": "List Tasks",
-          "description": "List tasks in the vault, optionally filtered by completion status or file"
+          "description": "List tasks in the vault, optionally filtered by file, completion or custom status character. Scope it to the active file or the daily note, group results by file with line numbers (verbose), return only the count (total), or choose json, tsv or csv output. Use this when the user asks what is left to do, which tasks are in progress, or before obsidian_set_task to find the file and line of a task."
+        },
+        {
+          "name": "obsidian_set_task",
+          "title": "Set Task",
+          "description": "Change the state of a single task (checkbox) in a note. Address the task with ref=path:line, or with file/path plus line, or with daily plus line for the daily note. Provide exactly one of toggle (flip done/todo), done, todo, or status (any single status character such as \"/\" or \"-\"). Use this when the user wants to check off, reopen, toggle or set a custom status on a task; use obsidian_list_tasks first to find its file and line."
         },
         {
           "name": "obsidian_toggle_task",
@@ -332,22 +342,27 @@
     {
       "id": "history",
       "label": "History",
-      "count": 3,
+      "count": 4,
       "tools": [
         {
           "name": "obsidian_history_list",
           "title": "History List",
-          "description": "List all file versions tracked by the File Recovery plugin"
+          "description": "List the files that have a version history in the File Recovery plugin (files, not versions). Use obsidian_history_versions to list the versions of one note."
         },
         {
           "name": "obsidian_history_read",
           "title": "History Read",
-          "description": "Read a specific version of a note from the File Recovery plugin history"
+          "description": "Read a specific version of a note from the File Recovery plugin history. Use obsidian_history_versions first to list the available version numbers of the note."
         },
         {
           "name": "obsidian_history_restore",
           "title": "History Restore",
-          "description": "Restore a note to a specific version from the File Recovery plugin history"
+          "description": "Restore a note to a specific version from the File Recovery plugin history. Use obsidian_history_versions first to list the available version numbers of the note."
+        },
+        {
+          "name": "obsidian_history_versions",
+          "title": "History Versions",
+          "description": "List the versions of a single note kept by the File Recovery plugin. Returns the note path, then one line per version: version number, date and size, where 1 is the most recent. Use this when the user wants to see the available versions of a note, or before obsidian_history_read or obsidian_history_restore to find the version number to pass."
         }
       ]
     },

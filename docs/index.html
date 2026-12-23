@@ -54,7 +54,7 @@
         </div>
 
         <ul class="facts">
-          <li><!--count-->78<!--/count--> tools</li>
+          <li><!--count-->81<!--/count--> tools</li>
           <li>Setup guides for Claude Code, Claude Desktop, Cursor and Zed</li>
           <li>AGPL-3.0</li>
         </ul>
@@ -427,23 +427,23 @@ node dist/index.js</code></pre>
 
       <section id="tools" aria-labelledby="tools-title">
         <h2 id="tools-title">Tools</h2>
-        <p class="lead"><!--count-->78<!--/count--> tools, listed from the source code. The same data is available as <a href="tools.json">tools.json</a>.</p>
+        <p class="lead"><!--count-->81<!--/count--> tools, listed from the source code. The same data is available as <a href="tools.json">tools.json</a>.</p>
 
 <!-- catalog:start -->
 <nav class="tool-nav" aria-label="Tool categories">
 <ul>
 <li><a href="#tools-notes">Notes</a> <span class="count">12</span></li>
-<li><a href="#tools-vault">Vault</a> <span class="count">8</span></li>
+<li><a href="#tools-vault">Vault</a> <span class="count">9</span></li>
 <li><a href="#tools-search">Search</a> <span class="count">2</span></li>
 <li><a href="#tools-properties">Frontmatter</a> <span class="count">4</span></li>
 <li><a href="#tools-tags">Tags</a> <span class="count">2</span></li>
 <li><a href="#tools-links">Links</a> <span class="count">5</span></li>
 <li><a href="#tools-daily">Daily Notes</a> <span class="count">3</span></li>
-<li><a href="#tools-tasks">Tasks</a> <span class="count">2</span></li>
+<li><a href="#tools-tasks">Tasks</a> <span class="count">3</span></li>
 <li><a href="#tools-templates">Templates</a> <span class="count">3</span></li>
 <li><a href="#tools-bookmarks">Bookmarks</a> <span class="count">2</span></li>
 <li><a href="#tools-plugins">Plugins</a> <span class="count">7</span></li>
-<li><a href="#tools-history">History</a> <span class="count">3</span></li>
+<li><a href="#tools-history">History</a> <span class="count">4</span></li>
 <li><a href="#tools-sync">Sync</a> <span class="count">5</span></li>
 <li><a href="#tools-workspace">Workspace</a> <span class="count">3</span></li>
 <li><a href="#tools-commands">Commands &amp; Hotkeys</a> <span class="count">4</span></li>
@@ -482,8 +482,10 @@ node dist/index.js</code></pre>
 </dl>
 </section>
 <section class="tool-group" id="tools-vault" aria-labelledby="tools-vault-title">
-<h3 id="tools-vault-title">Vault <span class="count">8</span></h3>
+<h3 id="tools-vault-title">Vault <span class="count">9</span></h3>
 <dl>
+<div class="tool"><dt><code>obsidian_folder_info</code> <span class="tool-title">Folder Info</span></dt>
+<dd>Get information about a folder in the vault: number of files, number of subfolders, or total size. Use this when the user asks how many notes a folder contains, how big a folder is, or wants an overview of a folder.</dd></div>
 <div class="tool"><dt><code>obsidian_list_aliases</code> <span class="tool-title">List Aliases</span></dt>
 <dd>List all note aliases defined in frontmatter across the vault, or for a specific note. Use this when the user asks about aliases, alternative names, or note aliases.</dd></div>
 <div class="tool"><dt><code>obsidian_list_files</code> <span class="tool-title">List Files</span></dt>
@@ -497,7 +499,7 @@ node dist/index.js</code></pre>
 <div class="tool"><dt><code>obsidian_random_read</code> <span class="tool-title">Read Random Note</span></dt>
 <dd>Read a random note from the vault or from a specific folder. Use this when the user wants to discover a random note or explore the vault randomly.</dd></div>
 <div class="tool"><dt><code>obsidian_vault_info</code> <span class="tool-title">Vault Info</span></dt>
-<dd>Show information about the current Obsidian vault (name, path, file count)</dd></div>
+<dd>Show information about the current Obsidian vault (name, path, file count, folder count, size). Use info to return a single value.</dd></div>
 <div class="tool"><dt><code>obsidian_version</code> <span class="tool-title">Get Version</span></dt>
 <dd>Get the current version of Obsidian and the Obsidian CLI. Use this when the user asks about the Obsidian version or CLI version.</dd></div>
 </dl>
@@ -560,10 +562,12 @@ node dist/index.js</code></pre>
 </dl>
 </section>
 <section class="tool-group" id="tools-tasks" aria-labelledby="tools-tasks-title">
-<h3 id="tools-tasks-title">Tasks <span class="count">2</span></h3>
+<h3 id="tools-tasks-title">Tasks <span class="count">3</span></h3>
 <dl>
 <div class="tool"><dt><code>obsidian_list_tasks</code> <span class="tool-title">List Tasks</span></dt>
-<dd>List tasks in the vault, optionally filtered by completion status or file</dd></div>
+<dd>List tasks in the vault, optionally filtered by file, completion or custom status character. Scope it to the active file or the daily note, group results by file with line numbers (verbose), return only the count (total), or choose json, tsv or csv output. Use this when the user asks what is left to do, which tasks are in progress, or before obsidian_set_task to find the file and line of a task.</dd></div>
+<div class="tool"><dt><code>obsidian_set_task</code> <span class="tool-title">Set Task</span></dt>
+<dd>Change the state of a single task (checkbox) in a note. Address the task with ref=path:line, or with file/path plus line, or with daily plus line for the daily note. Provide exactly one of toggle (flip done/todo), done, todo, or status (any single status character such as &quot;/&quot; or &quot;-&quot;). Use this when the user wants to check off, reopen, toggle or set a custom status on a task; use obsidian_list_tasks first to find its file and line.</dd></div>
 <div class="tool"><dt><code>obsidian_toggle_task</code> <span class="tool-title">Toggle Task</span></dt>
 <dd>Toggle the completion status of a task by line number</dd></div>
 </dl>
@@ -608,14 +612,16 @@ node dist/index.js</code></pre>
 </dl>
 </section>
 <section class="tool-group" id="tools-history" aria-labelledby="tools-history-title">
-<h3 id="tools-history-title">History <span class="count">3</span></h3>
+<h3 id="tools-history-title">History <span class="count">4</span></h3>
 <dl>
 <div class="tool"><dt><code>obsidian_history_list</code> <span class="tool-title">History List</span></dt>
-<dd>List all file versions tracked by the File Recovery plugin</dd></div>
+<dd>List the files that have a version history in the File Recovery plugin (files, not versions). Use obsidian_history_versions to list the versions of one note.</dd></div>
 <div class="tool"><dt><code>obsidian_history_read</code> <span class="tool-title">History Read</span></dt>
-<dd>Read a specific version of a note from the File Recovery plugin history</dd></div>
+<dd>Read a specific version of a note from the File Recovery plugin history. Use obsidian_history_versions first to list the available version numbers of the note.</dd></div>
 <div class="tool"><dt><code>obsidian_history_restore</code> <span class="tool-title">History Restore</span></dt>
-<dd>Restore a note to a specific version from the File Recovery plugin history</dd></div>
+<dd>Restore a note to a specific version from the File Recovery plugin history. Use obsidian_history_versions first to list the available version numbers of the note.</dd></div>
+<div class="tool"><dt><code>obsidian_history_versions</code> <span class="tool-title">History Versions</span></dt>
+<dd>List the versions of a single note kept by the File Recovery plugin. Returns the note path, then one line per version: version number, date and size, where 1 is the most recent. Use this when the user wants to see the available versions of a note, or before obsidian_history_read or obsidian_history_restore to find the version number to pass.</dd></div>
 </dl>
 </section>
 <section class="tool-group" id="tools-sync" aria-labelledby="tools-sync-title">
