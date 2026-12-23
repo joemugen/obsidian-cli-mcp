@@ -11,6 +11,8 @@ MCP server for the [Obsidian CLI](https://obsidian.md/help/cli) — exposes 93 s
   - Windows: `Obsidian.com` terminal redirector installed next to `Obsidian.exe`
 - **Node.js 22+**
 
+> **Tested Obsidian versions:** tool parameters were checked against Obsidian CLI 1.15.1 and 1.16.2; 1.15.1 is the minimum tested version. The `raw` option requires CLI >= 1.16 (see [Writing content](#writing-content-the-raw-option)). Check yours with `obsidian version`.
+
 > **Platform notes:** Fully tested on macOS. Linux is supported through the official CLI registration above. Windows support is untested — env var injection (`HOME`/`TMPDIR`) may behave differently; contributions welcome.
 
 ## Installation
