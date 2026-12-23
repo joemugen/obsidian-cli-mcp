@@ -1,16 +1,17 @@
 # obsidian-cli-mcp
 
-MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 93 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
+MCP server for the [Obsidian CLI](https://obsidian.md/help/cli) — exposes 93 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
 
 ## Requirements
 
 - **[Obsidian](https://obsidian.md)** desktop app running (macOS, Linux, Windows)
-- **Obsidian CLI** installed:
-  - macOS / Linux (via Homebrew): `brew install obsidianmd/tap/obsidian`
-  - Windows: see [Obsidian CLI releases](https://github.com/obsidianmd/obsidian-cli/releases)
+- **Obsidian CLI** enabled: it ships with the Obsidian desktop app, there is nothing separate to download. Turn on **Command line interface** in *Settings → General*, then follow the on-screen instructions to register it in your `PATH` (see the [official documentation](https://obsidian.md/help/cli)):
+  - macOS: symlink at `/usr/local/bin/obsidian`
+  - Linux: binary copied to `~/.local/bin/obsidian` (make sure it is in your `PATH`)
+  - Windows: `Obsidian.com` terminal redirector installed next to `Obsidian.exe`
 - **Node.js 22+**
 
-> **Platform notes:** Fully tested on macOS. Linux is supported via the same Homebrew tap (Linuxbrew). Windows support is untested — env var injection (`HOME`/`TMPDIR`) may behave differently; contributions welcome.
+> **Platform notes:** Fully tested on macOS. Linux is supported through the official CLI registration above. Windows support is untested — env var injection (`HOME`/`TMPDIR`) may behave differently; contributions welcome.
 
 ## Installation
 
