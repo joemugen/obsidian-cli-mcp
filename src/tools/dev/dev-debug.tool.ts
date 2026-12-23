@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { ObsidianCliService } from '../../services/obsidian-cli.service.js'
 import { runCorePluginCommand } from '../core-plugin-command.js'
-import { onOffFlag } from './on-off-flag.js'
+import { onOffFlag } from '../on-off-flag.js'
 
 type DevDebugParams = {
   enabled: boolean
