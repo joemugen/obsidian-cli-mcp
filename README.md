@@ -304,6 +304,10 @@ Available on `obsidian_create_note`, `obsidian_create_unique_note`, `obsidian_ap
 | `obsidian_workspace` | Get the current workspace layout and open panes |
 | `obsidian_list_tabs` | List all currently open tabs |
 | `obsidian_daily_path` | Get the file path for today's daily note |
+| `obsidian_list_workspaces` | List saved workspaces *(requires the Workspaces core plugin)* |
+| `obsidian_save_workspace` | Save the current layout as a named workspace *(requires the Workspaces core plugin)* |
+| `obsidian_load_workspace` | Load a saved workspace *(requires the Workspaces core plugin)* |
+| `obsidian_delete_workspace` | Delete a saved workspace *(requires the Workspaces core plugin)* |
 
 ### Commands & Hotkeys
 
