@@ -53,7 +53,7 @@ export class ObsidianCliService {
     if (vault) argv.push(`vault=${vault}`)
 
     for (const [key, value] of Object.entries(args)) {
-      if (key === 'vault' || value === undefined) continue
+      if (key === 'vault' || value === undefined || value === false) continue
       if (value === true) argv.push(key)
       else argv.push(`${key}=${String(value)}`)
     }

@@ -70,6 +70,14 @@ describe('ObsidianCliService', () => {
       expect(mockSpawn).toHaveBeenCalledWith(BIN, ['files', 'total'], expect.any(Object))
     })
 
+    it('skips boolean false args because the CLI reads key=false as enabled', async () => {
+      mockChild()
+
+      await service.run('tags', { total: false, counts: true })
+
+      expect(mockSpawn).toHaveBeenCalledWith(BIN, ['tags', 'counts'], expect.any(Object))
+    })
+
     it('skips undefined args', async () => {
       mockChild()
 
