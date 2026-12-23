@@ -293,9 +293,12 @@ git push origin master --tags
 ```
 
 The `release` workflow triggers automatically on tag push and will:
-1. Run lint + build + tests
-2. Publish to npm with tag `latest`
-3. Create a GitHub Release with auto-generated changelog
+1. Fail fast if the tag does not match the `package.json` version
+2. Run lint + build + tests
+3. Publish to npm with tag `latest`, with [provenance](https://docs.npmjs.com/generating-provenance-statements)
+4. Create a GitHub Release with auto-generated notes
+
+Before bumping, add the new version's section to `CHANGELOG.md`.
 
 ### Cutting a pre-release
 
@@ -329,7 +332,7 @@ Before the first publish, add your npm token in the repository settings:
 | Event | Workflow | Steps |
 |-------|----------|-------|
 | Push to `master` or PR | `ci.yml` | lint → build → test |
-| Push tag `v*` | `release.yml` | lint → build → test → npm publish → GitHub Release |
+| Push tag `v*` | `release.yml` | tag/version check → lint → build → test → npm publish (provenance) → GitHub Release |
 
 ## License
 
