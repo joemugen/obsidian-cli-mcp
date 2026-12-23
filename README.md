@@ -1,6 +1,6 @@
 # obsidian-cli-mcp
 
-MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 78 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
+MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 79 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
 
 ## Requirements
 
@@ -279,7 +279,8 @@ Available on `obsidian_create_note`, `obsidian_append_note`, `obsidian_prepend_n
 
 | Tool | Description |
 |------|-------------|
-| `obsidian_history_list` | List all tracked versions |
+| `obsidian_history_list` | List all files that have tracked versions |
+| `obsidian_history_versions` | List the versions of a note |
 | `obsidian_history_read` | Read a specific version of a note |
 | `obsidian_history_restore` | Restore a note to a previous version |
 
