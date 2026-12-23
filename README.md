@@ -179,8 +179,8 @@ Available on `obsidian_create_note`, `obsidian_append_note`, `obsidian_prepend_n
 | `obsidian_delete_note` | Delete a note |
 | `obsidian_move_note` | Move a note to another folder |
 | `obsidian_rename_note` | Rename a note (updates all backlinks) |
-| `obsidian_append_note` | Append content to a note |
-| `obsidian_prepend_note` | Prepend content to a note |
+| `obsidian_append_note` | Append content to a note (optionally under a heading) |
+| `obsidian_prepend_note` | Prepend content to a note (optionally under a heading) |
 | `obsidian_outline` | Get the heading outline of a note |
 | `obsidian_wordcount` | Get word and character count |
 | `obsidian_file_info` | Get file metadata (path, size, dates…) |
@@ -238,8 +238,8 @@ Available on `obsidian_create_note`, `obsidian_append_note`, `obsidian_prepend_n
 | Tool | Description |
 |------|-------------|
 | `obsidian_read_daily` | Read today's daily note |
-| `obsidian_append_daily` | Append content to today's daily note |
-| `obsidian_prepend_daily` | Prepend content to today's daily note |
+| `obsidian_append_daily` | Append content to today's daily note (optionally under a heading) |
+| `obsidian_prepend_daily` | Prepend content to today's daily note (optionally under a heading) |
 
 ### Tasks
 
