@@ -5,6 +5,12 @@ import type { ObsidianCliService } from '../../services/obsidian-cli.service.js'
 type ListPropertiesParams = {
   file: string | undefined
   path: string | undefined
+  name?: string
+  total?: boolean
+  counts?: boolean
+  active?: boolean
+  sort?: 'count'
+  format?: 'yaml' | 'json' | 'tsv'
   vault: string | undefined
 }
 
@@ -26,6 +32,12 @@ export function registerListPropertiesTool(server: McpServer, cli: ObsidianCliSe
       inputSchema: {
         file: z.string().optional().describe('Note name (fuzzy match)'),
         path: z.string().optional().describe('Exact file path'),
+        name: z.string().optional().describe('Get the count of a specific property'),
+        total: z.boolean().optional().describe('Return only the number of properties'),
+        counts: z.boolean().optional().describe('Include occurrence counts'),
+        active: z.boolean().optional().describe('Show properties for the active file'),
+        sort: z.enum(['count']).optional().describe('Sort by occurrence count (default: sorted by name)'),
+        format: z.enum(['yaml', 'json', 'tsv']).optional().describe('Output format (default: yaml)'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },
