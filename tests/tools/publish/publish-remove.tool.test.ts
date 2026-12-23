@@ -36,15 +36,36 @@ describe('publishRemoveHandler', () => {
   it('returns isError:true when the Publish core plugin is disabled', async () => {
     vi.mocked(cli.run).mockResolvedValueOnce('Error: Command "publish:remove" not found.')
 
-    const result = await publishRemoveHandler({ file: undefined, path: undefined, vault: undefined }, cli)
+    const result = await publishRemoveHandler({ file: undefined, path: 'folder/note.md', vault: undefined }, cli)
 
     expect(result).toEqual({ isError: true, content: [{ type: 'text', text: 'Error: Command "publish:remove" not found.' }] })
+  })
+
+  it.each([
+    ['neither file nor path', { file: undefined, path: undefined }],
+    ['empty file and path', { file: '', path: '' }],
+  ])('refuses to run without a target (%s) so the CLI cannot fall back to the active note', async (_label, target) => {
+    const result = await publishRemoveHandler({ ...target, vault: undefined }, cli)
+
+    expect(cli.run).not.toHaveBeenCalled()
+    expect(result).toEqual({
+      isError: true,
+      content: [{ type: 'text', text: 'Provide file or path: the note to act on must be explicit.' }],
+    })
+  })
+
+  it('runs with file alone', async () => {
+    vi.mocked(cli.run).mockResolvedValueOnce('')
+
+    await publishRemoveHandler({ file: 'My Note', path: undefined, vault: undefined }, cli)
+
+    expect(cli.run).toHaveBeenCalledWith('publish:remove', { file: 'My Note', path: undefined, vault: undefined })
   })
 
   it('returns isError:true when CLI throws', async () => {
     vi.mocked(cli.run).mockRejectedValueOnce(new Error('CLI error'))
 
-    const result = await publishRemoveHandler({ file: undefined, path: undefined, vault: undefined }, cli)
+    const result = await publishRemoveHandler({ file: undefined, path: 'folder/note.md', vault: undefined }, cli)
 
     expect(result).toEqual({ isError: true, content: [{ type: 'text', text: 'CLI error' }] })
   })

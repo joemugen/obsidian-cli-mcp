@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { ObsidianCliService } from '../../services/obsidian-cli.service.js'
-import { runCorePluginCommand } from '../core-plugin-command.js'
+import { runOnExplicitTarget } from './run-on-explicit-target.js'
 
 type PublishAddParams = {
   file: string | undefined
@@ -10,7 +10,7 @@ type PublishAddParams = {
 }
 
 export function publishAddHandler(params: PublishAddParams, cli: ObsidianCliService) {
-  return runCorePluginCommand(cli, 'publish:add', params, 'Note added to the publish selection.')
+  return runOnExplicitTarget(cli, 'publish:add', params, 'Note added to the publish selection.')
 }
 
 export function registerPublishAddTool(server: McpServer, cli: ObsidianCliService): void {
@@ -19,7 +19,7 @@ export function registerPublishAddTool(server: McpServer, cli: ObsidianCliServic
     {
       title: 'Publish Add',
       description:
-        'Add a note to Obsidian Publish; this can make the note publicly visible on the published site. Use this only when the user explicitly asks to publish a note. ' +
+        'Add a note to Obsidian Publish; this can make the note publicly visible on the published site. Use this only when the user explicitly asks to publish a note. file or path is required, the active note is never used. ' +
         'Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true.',
       inputSchema: {
         file: z.string().optional().describe('Note name (resolved like a wikilink)'),

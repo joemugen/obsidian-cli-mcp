@@ -8,7 +8,7 @@ function textResult(text: string) {
   return { content: [{ type: 'text' as const, text }] }
 }
 
-function errorResult(text: string) {
+export function errorResult(text: string) {
   return { isError: true, content: [{ type: 'text' as const, text }] }
 }
 

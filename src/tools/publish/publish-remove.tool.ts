@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { ObsidianCliService } from '../../services/obsidian-cli.service.js'
-import { runCorePluginCommand } from '../core-plugin-command.js'
+import { runOnExplicitTarget } from './run-on-explicit-target.js'
 
 type PublishRemoveParams = {
   file: string | undefined
@@ -10,7 +10,7 @@ type PublishRemoveParams = {
 }
 
 export function publishRemoveHandler(params: PublishRemoveParams, cli: ObsidianCliService) {
-  return runCorePluginCommand(cli, 'publish:remove', params, 'Note removed from the publish selection.')
+  return runOnExplicitTarget(cli, 'publish:remove', params, 'Note removed from the publish selection.')
 }
 
 export function registerPublishRemoveTool(server: McpServer, cli: ObsidianCliService): void {
@@ -19,7 +19,7 @@ export function registerPublishRemoveTool(server: McpServer, cli: ObsidianCliSer
     {
       title: 'Publish Remove',
       description:
-        'Remove a note from Obsidian Publish so it is no longer part of the published site. Use this when the user asks to unpublish a note. ' +
+        'Remove a note from Obsidian Publish so it is no longer part of the published site. Use this when the user asks to unpublish a note. file or path is required, the active note is never used. ' +
         'Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true.',
       inputSchema: {
         file: z.string().optional().describe('Note name (resolved like a wikilink)'),
