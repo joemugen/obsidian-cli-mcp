@@ -14,7 +14,7 @@ describe('prependNoteHandler', () => {
   it('calls CLI prepend command with content', async () => {
     vi.mocked(cli.run).mockResolvedValueOnce('')
 
-    await prependNoteHandler({ file: 'My Note', content: 'Intro', path: undefined, inline: undefined, vault: undefined, raw: undefined }, cli)
+    await prependNoteHandler({ file: 'My Note', content: 'Intro', path: undefined, inline: undefined, vault: undefined, raw: undefined, heading: undefined }, cli)
 
     expect(cli.run).toHaveBeenCalledWith('prepend', {
       file: 'My Note',
@@ -28,7 +28,7 @@ describe('prependNoteHandler', () => {
   it('returns isError:true when CLI throws', async () => {
     vi.mocked(cli.run).mockRejectedValueOnce(new Error('Note not found'))
 
-    const result = await prependNoteHandler({ file: 'Missing', content: 'text', path: undefined, inline: undefined, vault: undefined, raw: undefined }, cli)
+    const result = await prependNoteHandler({ file: 'Missing', content: 'text', path: undefined, inline: undefined, vault: undefined, raw: undefined, heading: undefined }, cli)
 
     expect(result.isError).toBe(true)
   })
@@ -39,6 +39,14 @@ describe('prependNoteHandler', () => {
     await prependNoteHandler({ file: 'My Note', content: 'C:\\new \\theta', path: undefined, inline: undefined, vault: undefined, raw: true }, cli)
 
     expect(cli.run).toHaveBeenCalledWith('prepend', expect.objectContaining({ raw: true }))
+  })
+
+  it('passes heading to the CLI so content targets that section', async () => {
+    vi.mocked(cli.run).mockResolvedValueOnce('')
+
+    await prependNoteHandler({ file: 'My Note', path: undefined, content: 'Entry', inline: undefined, vault: undefined, raw: undefined, heading: 'Tasks' }, cli)
+
+    expect(cli.run).toHaveBeenCalledWith('prepend', expect.objectContaining({ heading: 'Tasks' }))
   })
 })
 
@@ -57,5 +65,14 @@ describe('registerPrependNoteTool', () => {
     expect(inputSchema.raw.safeParse(undefined).success).toBe(true)
     expect(inputSchema.raw.safeParse('yes').success).toBe(false)
     expect(inputSchema.raw.description).toContain('1.16')
+  })
+
+  it('exposes an optional heading string in the input schema', () => {
+    const server = { registerTool: vi.fn() }
+    registerPrependNoteTool(server as never, makeCli())
+    const { inputSchema } = server.registerTool.mock.calls[0][1]
+    expect(inputSchema.heading.safeParse('Tasks').success).toBe(true)
+    expect(inputSchema.heading.safeParse(undefined).success).toBe(true)
+    expect(inputSchema.heading.safeParse(42).success).toBe(false)
   })
 })
