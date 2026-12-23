@@ -5,6 +5,7 @@ import type { ObsidianCliService } from '../../services/obsidian-cli.service.js'
 type ListFilesParams = {
   folder: string | undefined
   ext: string | undefined
+  total?: boolean
   vault: string | undefined
 }
 
@@ -26,6 +27,7 @@ export function registerListFilesTool(server: McpServer, cli: ObsidianCliService
       inputSchema: {
         folder: z.string().optional().describe('Filter by folder path'),
         ext: z.string().optional().describe('Filter by file extension (e.g. md)'),
+        total: z.boolean().optional().describe('Return only the number of files'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },
