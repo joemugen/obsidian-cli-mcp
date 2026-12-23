@@ -283,6 +283,7 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
               <tr><th scope="row"><code>OBSIDIAN_VAULT</code></th><td>Default vault name</td><td>active vault</td></tr>
               <tr><th scope="row"><code>MCP_TRANSPORT</code></th><td><code>stdio</code> or <code>http</code></td><td><code>stdio</code></td></tr>
               <tr><th scope="row"><code>MCP_PORT</code></th><td>HTTP port (when <code>MCP_TRANSPORT=http</code>)</td><td><code>3000</code></td></tr>
+              <tr><th scope="row"><code>MCP_HOST</code></th><td>Address the HTTP server listens on (when <code>MCP_TRANSPORT=http</code>)</td><td><code>127.0.0.1</code></td></tr>
             </tbody>
           </table>
         </div>
@@ -406,7 +407,7 @@ node dist/index.js</code></pre>
           </div>
           <p>The server exposes a Streamable HTTP endpoint at <code>http://localhost:3000/mcp</code>.</p>
           <div class="callout">
-            <p><strong>Read this before using it:</strong> the HTTP transport listens on all network interfaces (<code>0.0.0.0</code>) and has no authentication. Anyone who can reach the port can call every tool. Use it only on a network you trust, or stay on the default stdio transport.</p>
+            <p><strong>Read this before using it:</strong> the HTTP transport listens on <code>127.0.0.1</code> by default, so only programs on your machine can reach it. It has no authentication. Setting <code>MCP_HOST=0.0.0.0</code> opens it to your whole network, where anyone who can reach the port can call every tool. Do that only on a network you trust.</p>
           </div>
         </div>
       </section>
@@ -416,7 +417,7 @@ node dist/index.js</code></pre>
         <ul class="plain">
           <li><strong>No telemetry.</strong> The server contains no analytics code and makes no network requests of its own.</li>
           <li><strong>Local by default.</strong> It talks to Obsidian by running the Obsidian CLI on your machine. The default stdio transport opens no port.</li>
-          <li><strong>The optional HTTP transport is the exception.</strong> It opens a port on all interfaces with no authentication (see the warning above).</li>
+          <li><strong>The optional HTTP transport is the exception.</strong> It opens a port, on <code>127.0.0.1</code> unless you change <code>MCP_HOST</code>, with no authentication (see the warning above).</li>
           <li><strong>Where your notes go next is up to your AI client.</strong> The server returns note content to the client you connect; what that client does with it is outside this project.</li>
           <li><strong>Obsidian has its own network behaviour</strong>, for example Sync, and downloads when a community plugin or theme is installed through the install tools.</li>
           <li><strong>The agent can change your vault.</strong> Tools create, move, rename and delete notes, set properties, run Obsidian commands and evaluate JavaScript inside Obsidian. Review what your client allows the agent to call.</li>

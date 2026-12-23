@@ -37,6 +37,7 @@ npm install -g @joemugen/obsidian-cli-mcp
 | `OBSIDIAN_VAULT` | Default vault name | active vault |
 | `MCP_TRANSPORT` | `stdio` or `http` | `stdio` |
 | `MCP_PORT` | HTTP port (when `MCP_TRANSPORT=http`) | `3000` |
+| `MCP_HOST` | Address the HTTP server listens on (when `MCP_TRANSPORT=http`) | `127.0.0.1` |
 | `OBSIDIAN_ENABLE_DEV_TOOLS` | Set to `1` to register the [developer tools](#opt-in-developer-tools) and the [app lifecycle tools](#app-lifecycle-tools-same-opt-in) | unset (tools absent) |
 
 > **Tip:** apps started from the Dock, Finder or a desktop launcher (Claude Desktop, for example) do not always see your shell `PATH`. Set `OBSIDIAN_BIN` to the absolute path of the registered CLI: `/usr/local/bin/obsidian` on macOS, `~/.local/bin/obsidian` on Linux (expanded to a full path, e.g. `/home/you/.local/bin/obsidian`). The examples below use the macOS path.
@@ -158,6 +159,8 @@ node dist/index.js
 ```
 
 The server exposes a Streamable HTTP endpoint at `http://localhost:3000/mcp`.
+
+It listens on `127.0.0.1` by default, so only programs on your machine can reach it. It has no authentication: set `MCP_HOST=0.0.0.0` only on a network you trust, because anyone who can reach the port can then call every tool.
 
 ---
 

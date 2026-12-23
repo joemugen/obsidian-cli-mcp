@@ -218,9 +218,12 @@ describe('landing page: content guardrails', () => {
   })
 
   it('tells the truth about the HTTP transport', () => {
-    expect(read('src/transports/http.ts')).toContain("host: '0.0.0.0'")
-    expect(page).toContain('listens on all network interfaces')
+    expect(read('src/transports/http.ts')).toContain("host = '127.0.0.1'")
+    expect(read('src/index.ts')).toContain("process.env['MCP_HOST']")
+    for (const text of [page, read('README.md'), read('.env.example')]) expect(text).toContain('MCP_HOST')
+    expect(page).toContain('listens on <code>127.0.0.1</code> by default')
     expect(page).toContain('no authentication')
+    expect(page).not.toContain('listens on all network interfaces')
   })
 
   it('claims no telemetry only while src/ has no network client', () => {
