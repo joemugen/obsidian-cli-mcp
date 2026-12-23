@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write  # required for gh release create
+      id-token: write  # required for npm publish --provenance
 
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +23,16 @@ jobs:
           node-version: 22
           cache: npm
           registry-url: 'https://registry.npmjs.org'
+
+      - name: Check tag matches package.json version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Tag $TAG does not match package.json version $VERSION"
+            exit 1
+          fi
 
       - run: npm ci
       - run: npm run lint
@@ -42,7 +53,7 @@ jobs:
           fi
 
       - name: Publish to npm
-        run: npm publish --tag ${{ steps.version.outputs.npm_tag }} --access public
+        run: npm publish --provenance --tag ${{ steps.version.outputs.npm_tag }} --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
