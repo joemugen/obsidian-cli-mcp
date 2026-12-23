@@ -18,7 +18,7 @@ export function registerVaultInfoTool(server: McpServer, cli: ObsidianCliService
     'obsidian_vault_info',
     {
       title: 'Vault Info',
-      description: 'Show information about the current Obsidian vault (name, path, file count)',
+      description: 'Show information about the current Obsidian vault (name, path, file count, folder count, size). Use info to return a single value.',
       inputSchema: {
         info: z.enum(['name', 'path', 'files', 'folders', 'size']).optional().describe('Return only this piece of information'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
