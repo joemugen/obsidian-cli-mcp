@@ -87,6 +87,12 @@ import { registerSaveWorkspaceTool } from './tools/workspace/save-workspace.tool
 import { registerLoadWorkspaceTool } from './tools/workspace/load-workspace.tool.js'
 import { registerDeleteWorkspaceTool } from './tools/workspace/delete-workspace.tool.js'
 import { registerOpenWebTool } from './tools/web/open-web.tool.js'
+import { registerPublishAddTool } from './tools/publish/publish-add.tool.js'
+import { registerPublishListTool } from './tools/publish/publish-list.tool.js'
+import { registerPublishOpenTool } from './tools/publish/publish-open.tool.js'
+import { registerPublishRemoveTool } from './tools/publish/publish-remove.tool.js'
+import { registerPublishSiteTool } from './tools/publish/publish-site.tool.js'
+import { registerPublishStatusTool } from './tools/publish/publish-status.tool.js'
 
 export function createServer(): McpServer {
   const cli = new ObsidianCliService(
@@ -183,6 +189,12 @@ export function createServer(): McpServer {
   registerLoadWorkspaceTool(server, cli)
   registerDeleteWorkspaceTool(server, cli)
   registerOpenWebTool(server, cli)
+  registerPublishAddTool(server, cli)
+  registerPublishListTool(server, cli)
+  registerPublishOpenTool(server, cli)
+  registerPublishRemoveTool(server, cli)
+  registerPublishSiteTool(server, cli)
+  registerPublishStatusTool(server, cli)
 
   return server
 }

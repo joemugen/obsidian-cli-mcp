@@ -315,6 +315,17 @@ Available on `obsidian_create_note`, `obsidian_create_unique_note`, `obsidian_ap
 |------|-------------|
 | `obsidian_open_web` | Open a URL in the Obsidian web viewer |
 
+### Publish *(requires the Publish core plugin)*
+
+| Tool | Description |
+|------|-------------|
+| `obsidian_publish_list` | List the notes on Obsidian Publish |
+| `obsidian_publish_status` | Show the publish status (pending changes) |
+| `obsidian_publish_site` | Show the Obsidian Publish site of the vault |
+| `obsidian_publish_add` | Add a note to Obsidian Publish (can make it public) |
+| `obsidian_publish_remove` | Remove a note from Obsidian Publish |
+| `obsidian_publish_open` | Open a note on its published site |
+
 ### Commands & Hotkeys
 
 | Tool | Description |
