@@ -57,7 +57,7 @@ src/
     ├── tags/         # 2 tools
     ├── links/        # 5 tools
     ├── daily/        # 3 tools
-    ├── tasks/        # 2 tools
+    ├── tasks/        # 3 tools
     ├── templates/    # 3 tools
     ├── bookmarks/    # 2 tools
     ├── plugins/      # 7 tools

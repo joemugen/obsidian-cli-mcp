@@ -25,6 +25,7 @@ import { registerReadDailyTool } from './tools/daily/read-daily.tool.js'
 import { registerAppendDailyTool } from './tools/daily/append-daily.tool.js'
 import { registerPrependDailyTool } from './tools/daily/prepend-daily.tool.js'
 import { registerListTasksTool } from './tools/tasks/list-tasks.tool.js'
+import { registerSetTaskTool } from './tools/tasks/set-task.tool.js'
 import { registerToggleTaskTool } from './tools/tasks/toggle-task.tool.js'
 import { registerListTemplatesTool } from './tools/templates/list-templates.tool.js'
 import { registerReadTemplateTool } from './tools/templates/read-template.tool.js'
@@ -114,6 +115,7 @@ export function createServer(): McpServer {
   registerAppendDailyTool(server, cli)
   registerPrependDailyTool(server, cli)
   registerListTasksTool(server, cli)
+  registerSetTaskTool(server, cli)
   registerToggleTaskTool(server, cli)
   registerListTemplatesTool(server, cli)
   registerReadTemplateTool(server, cli)
