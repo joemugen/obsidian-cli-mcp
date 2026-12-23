@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { ObsidianCliService } from '../../services/obsidian-cli.service.js'
 
-type ListOrphansParams = { vault: string | undefined }
+type ListOrphansParams = { total?: boolean; all?: boolean; vault: string | undefined }
 
 export async function listOrphansHandler(params: ListOrphansParams, cli: ObsidianCliService) {
   try {
@@ -20,6 +20,8 @@ export function registerListOrphansTool(server: McpServer, cli: ObsidianCliServi
       title: 'List Orphans',
       description: 'List notes with no incoming links (orphaned notes)',
       inputSchema: {
+        total: z.boolean().optional().describe('Return only the number of orphans'),
+        all: z.boolean().optional().describe('Include non-markdown files'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },
