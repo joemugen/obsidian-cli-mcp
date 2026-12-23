@@ -1,6 +1,6 @@
 # obsidian-cli-mcp
 
-MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 79 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
+MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 81 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
 
 ## Requirements
 
@@ -246,7 +246,8 @@ Available on `obsidian_create_note`, `obsidian_append_note`, `obsidian_prepend_n
 
 | Tool | Description |
 |------|-------------|
-| `obsidian_list_tasks` | List tasks in a note or vault-wide |
+| `obsidian_list_tasks` | List tasks in a note or vault-wide, filtered by completion or status character, scoped to the active file or daily note, with verbose/total/json/tsv/csv output |
+| `obsidian_set_task` | Toggle, mark done or todo, or set a custom status character on a task (by `path:line`, file + line, or daily note) |
 | `obsidian_toggle_task` | Toggle a task checkbox |
 
 ### Templates
