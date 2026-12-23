@@ -86,6 +86,7 @@ import { registerListWorkspacesTool } from './tools/workspace/list-workspaces.to
 import { registerSaveWorkspaceTool } from './tools/workspace/save-workspace.tool.js'
 import { registerLoadWorkspaceTool } from './tools/workspace/load-workspace.tool.js'
 import { registerDeleteWorkspaceTool } from './tools/workspace/delete-workspace.tool.js'
+import { registerOpenWebTool } from './tools/web/open-web.tool.js'
 
 export function createServer(): McpServer {
   const cli = new ObsidianCliService(
@@ -181,6 +182,7 @@ export function createServer(): McpServer {
   registerSaveWorkspaceTool(server, cli)
   registerLoadWorkspaceTool(server, cli)
   registerDeleteWorkspaceTool(server, cli)
+  registerOpenWebTool(server, cli)
 
   return server
 }

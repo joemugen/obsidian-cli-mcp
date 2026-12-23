@@ -309,6 +309,12 @@ Available on `obsidian_create_note`, `obsidian_create_unique_note`, `obsidian_ap
 | `obsidian_load_workspace` | Load a saved workspace *(requires the Workspaces core plugin)* |
 | `obsidian_delete_workspace` | Delete a saved workspace *(requires the Workspaces core plugin)* |
 
+### Web viewer *(requires the Web viewer core plugin)*
+
+| Tool | Description |
+|------|-------------|
+| `obsidian_open_web` | Open a URL in the Obsidian web viewer |
+
 ### Commands & Hotkeys
 
 | Tool | Description |
