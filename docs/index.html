@@ -159,7 +159,7 @@ tool › obsidian_list_unresolved {}
               This browser cannot play the video. The text transcript below has the same content.
             </video>
             <p class="prompt">Prompts: “Add a short summary to my Spring Planning note.” Then: “Actually, undo that.”</p>
-            <p class="uses">Tools: <code>obsidian_append_note</code>, <code>obsidian_read_note</code>, <code>obsidian_history_list</code>, <code>obsidian_history_read</code>, <code>obsidian_history_restore</code></p>
+            <p class="uses">Tools: <code>obsidian_append_note</code>, <code>obsidian_read_note</code>, <code>obsidian_history_versions</code>, <code>obsidian_history_read</code>, <code>obsidian_history_restore</code></p>
             <p class="needs">Needs the File Recovery plugin. Restoring goes back to the latest snapshot, which Obsidian takes about every five minutes, so edits made since then are not covered.</p>
             <details class="transcript">
               <summary>Text transcript</summary>
@@ -186,10 +186,11 @@ tool › obsidian_read_note {"path":"Spring Planning.md"}
   │ Order seeds, check frost dates, build two raised beds.
 
 you › Actually, undo that.
-tool › obsidian_history_list {}
+tool › obsidian_history_versions {"path":"Spring Planning.md"}
   │ Spring Planning.md
+  │ 1	2026-12-23 12:45	263 B
 tool › obsidian_history_read {"path":"Spring Planning.md","version":1}
-  │ Spring Planning.md (version 1, 2026-12-23 11:32)
+  │ Spring Planning.md (version 1, 2026-12-23 12:45)
   │ ---
   │ ---
   │ type: plan
@@ -206,7 +207,7 @@ tool › obsidian_history_read {"path":"Spring Planning.md","version":1}
   │
   │ - Ask the neighbour about spare seedlings.
 tool › obsidian_history_restore {"path":"Spring Planning.md","version":1}
-  │ Restored: Spring Planning.md to version 1 (2026-12-23 11:32)
+  │ Restored: Spring Planning.md to version 1 (2026-12-23 12:45)
 tool › obsidian_read_note {"path":"Spring Planning.md"}
   │ ---
   │ type: plan
