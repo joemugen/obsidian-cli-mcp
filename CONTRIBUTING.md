@@ -50,7 +50,7 @@ src/
 ├── services/
 │   └── obsidian-cli.service.ts # spawn() wrapper around the CLI binary
 └── tools/
-    ├── notes/        # 10 tools
+    ├── notes/        # 13 tools
     ├── vault/        # 9 tools
     ├── search/       # 2 tools
     ├── properties/   # 4 tools
@@ -64,10 +64,13 @@ src/
     ├── history/      # 4 tools
     ├── sync/         # 5 tools
     ├── bases/        # 4 tools
-    ├── workspace/    # 3 tools
+    ├── workspace/    # 7 tools
     ├── commands/     # 4 tools
     ├── themes/       # 5 tools
-    └── snippets/     # 4 tools
+    ├── snippets/     # 4 tools
+    ├── web/          # 1 tool  (Web viewer core plugin)
+    ├── publish/      # 6 tools (Publish core plugin)
+    └── core-plugin-command.ts  # shared runner for core-plugin commands
 ```
 
 Each domain directory contains one file per tool, following the pattern `{action}-{noun}.tool.ts`.
@@ -90,6 +93,10 @@ On macOS, `os.tmpdir()` returns `/tmp` when `TMPDIR` is unset — but Obsidian n
 ### `isError: true` on CLI errors
 
 Returns structured errors instead of throwing, so the LLM can recover and retry rather than crashing the tool call.
+
+### Core-plugin commands report errors on stdout
+
+When a command is unavailable (its core plugin is disabled), the CLI prints `Error: …` on stdout and exits with code 0, so `cli.run` resolves. Tools for core-plugin commands go through `runCorePluginCommand` (`src/tools/core-plugin-command.ts`), which turns that line into `isError: true`, and name the required plugin in their description.
 
 ### Tool descriptions drive discoverability
 

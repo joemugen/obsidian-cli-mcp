@@ -1,6 +1,6 @@
 # obsidian-cli-mcp
 
-MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 81 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
+MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 93 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
 
 ## Requirements
 
@@ -165,6 +165,10 @@ Available on `obsidian_create_note`, `obsidian_create_unique_note`, `obsidian_ap
 
 - **Requires Obsidian CLI >= 1.16.** The flag is only sent when `raw` is set. CLI 1.15.1 accepts it without error but has no `raw` option, so backslashes are still converted there.
 - Optional, off by default: omitting it keeps the previous behaviour.
+
+## Tools that need a core plugin
+
+Some Obsidian commands only exist while their core plugin is enabled: Unique note creator (`obsidian_create_unique_note`), Workspaces, Web viewer and Publish. Each of these tools names its required plugin in its description. When the plugin is disabled the CLI answers `Error: Command "…" not found`, and the tool returns it with `isError: true`. Enable the plugin in Obsidian (Settings → Core plugins) to use the tool; this server never enables one for you.
 
 ---
 
