@@ -117,6 +117,28 @@ describe('parseToolSource', () => {
     expect(tool.description).toBe('Says "hi" and uses a ) paren')
   })
 
+  it('joins a description written as several string literals added together', () => {
+    const source = toolSource(`
+      title: 'Demo',
+      description:
+        'First sentence. ' +
+        "Second one. " +
+        \`Third.\`,
+      inputSchema: { vault: z.string() },
+    `)
+
+    expect(parseToolSource(source, 'demo.tool.ts').description).toBe('First sentence. Second one. Third.')
+  })
+
+  it('fails loudly when a concatenation mixes a literal with a variable', () => {
+    const source = toolSource(`
+      title: 'Demo',
+      description: 'Starts here ' + SUFFIX,
+    `)
+
+    expect(() => parseToolSource(source, 'demo.tool.ts')).toThrow(/description/)
+  })
+
   it('fails loudly when the description is not a plain string literal', () => {
     const source = toolSource(`
       title: 'Demo',

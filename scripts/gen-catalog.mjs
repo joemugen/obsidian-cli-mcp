@@ -7,7 +7,7 @@
 //
 // Reads name, title and description of every `registerTool(...)` call found in
 // src/tools/**/*.tool.ts. No dependency, no build step. It refuses to guess: a value that is
-// not a plain string literal, or a tool file that server.ts never registers, is an error.
+// not a plain string literal (or string literals joined with `+`), or a tool file that server.ts never registers, is an error.
 
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
@@ -47,6 +47,15 @@ function unescapeLiteral(text) {
 
 function literalValue(match) {
   return unescapeLiteral(match[1] ?? match[2] ?? match[3])
+}
+
+const LITERAL_CHAIN = new RegExp(
+  `^(?:${STRING_LITERAL.source})(?:\\s*\\+\\s*(?:${STRING_LITERAL.source}))*\\s*(?=,|$)`,
+)
+
+function joinLiterals(chain) {
+  const literals = new RegExp(STRING_LITERAL.source, 'g')
+  return [...chain.matchAll(literals)].map(literalValue).join('')
 }
 
 function skipQuoted(source, start) {
@@ -109,9 +118,9 @@ function readPairs(flat) {
   const keyPattern = /^[\s,]*(?:([A-Za-z_$][\w$]*)|'([^']*)'|"([^"]*)")\s*:\s*/
   for (let key = rest.match(keyPattern); key; key = rest.match(keyPattern)) {
     rest = rest.slice(key[0].length)
-    const literal = rest.match(new RegExp(`^(?:${STRING_LITERAL.source})\\s*(?=,|$)`))
-    pairs[key[1] ?? key[2] ?? key[3]] = literal ? literalValue(literal) : null
-    const next = literal ? literal[0].length : rest.search(/,/)
+    const chain = rest.match(LITERAL_CHAIN)
+    pairs[key[1] ?? key[2] ?? key[3]] = chain ? joinLiterals(chain[0]) : null
+    const next = chain ? chain[0].length : rest.search(/,/)
     rest = next === -1 ? '' : rest.slice(next)
   }
   return pairs
