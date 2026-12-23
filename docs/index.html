@@ -266,8 +266,8 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
 
         <h3>Requirements</h3>
         <ul class="plain">
-          <li>The <a href="https://obsidian.md">Obsidian</a> desktop app, running (macOS, Linux, Windows).</li>
-          <li>The Obsidian CLI installed. See the <a href="https://obsidian.md/help/cli">official CLI documentation</a>.</li>
+          <li>The <a href="https://obsidian.md">Obsidian</a> desktop app, running (macOS, Linux, Windows), installer version 1.12.7 or later.</li>
+          <li>The Obsidian CLI enabled: in Obsidian, go to <strong>Settings → General</strong>, turn on <strong>Command line interface</strong> and follow the prompt to register it. See the <a href="https://obsidian.md/help/cli">official CLI documentation</a> if it does not work. Registration puts <code>obsidian</code> here: a symlink at <code>/usr/local/bin/obsidian</code> on macOS, a copy at <code>~/.local/bin/obsidian</code> on Linux (add <code>~/.local/bin</code> to your <code>PATH</code>), and <code>Obsidian.com</code> on your <code>PATH</code> on Windows.</li>
           <li>Node.js 22 or newer.</li>
         </ul>
         <p><strong>Platform notes:</strong> fully tested on macOS. Linux is supported. Windows support is untested: env var injection (<code>HOME</code>/<code>TMPDIR</code>) may behave differently, and contributions are welcome.</p>
@@ -287,12 +287,12 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
           </table>
         </div>
         <div class="callout">
-          <p><strong>Important (macOS):</strong> always point <code>OBSIDIAN_BIN</code> to the Homebrew binary (<code>$(brew --prefix)/bin/obsidian</code>). The Homebrew binary flushes stdout to the pipe correctly; a plain app bundle symlink does not.</p>
+          <p><strong>Tip (macOS):</strong> apps started from the Dock or Finder, such as Claude Desktop, do not always see your shell <code>PATH</code>. Set <code>OBSIDIAN_BIN</code> to the absolute path of the registered CLI (<code>/usr/local/bin/obsidian</code>), as in the examples below.</p>
         </div>
 
         <div class="setup-block" id="claude-code">
           <h3>Claude Code</h3>
-          <p>Add to your project's <code>.mcp.json</code> (or <code>~/.claude/mcp.json</code> for global):</p>
+          <p>Add to your project's <code>.mcp.json</code>:</p>
           <div class="code-with-copy">
             <pre tabindex="0"><code id="cfg-claude-code">{
   "mcpServers": {
@@ -300,7 +300,7 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
       "command": "npx",
       "args": ["-y", "@joemugen/obsidian-cli-mcp"],
       "env": {
-        "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+        "OBSIDIAN_BIN": "/usr/local/bin/obsidian",
         "OBSIDIAN_VAULT": "MyVault"
       }
     }
@@ -311,11 +311,12 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
           <p>Or add it directly from the CLI:</p>
           <div class="code-with-copy">
             <pre tabindex="0"><code id="cmd-claude-code">claude mcp add obsidian-cli --transport stdio \
-  -e OBSIDIAN_BIN=/opt/homebrew/bin/obsidian \
+  -e OBSIDIAN_BIN=/usr/local/bin/obsidian \
   -e OBSIDIAN_VAULT=MyVault \
   -- npx -y @joemugen/obsidian-cli-mcp</code></pre>
             <button type="button" class="copy" data-copy-target="cmd-claude-code" aria-label="Copy the claude mcp add command" hidden>Copy</button>
           </div>
+          <p>The command saves the server for the current project only. Add <code>--scope user</code> to make it available in all your projects (Claude Code keeps it in <code>~/.claude.json</code>).</p>
         </div>
 
         <div class="setup-block" id="claude-desktop">
@@ -340,7 +341,7 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
       "command": "npx",
       "args": ["-y", "@joemugen/obsidian-cli-mcp"],
       "env": {
-        "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+        "OBSIDIAN_BIN": "/usr/local/bin/obsidian",
         "OBSIDIAN_VAULT": "MyVault"
       }
     }
@@ -361,7 +362,7 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
       "command": "npx",
       "args": ["-y", "@joemugen/obsidian-cli-mcp"],
       "env": {
-        "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+        "OBSIDIAN_BIN": "/usr/local/bin/obsidian",
         "OBSIDIAN_VAULT": "MyVault"
       }
     }
@@ -382,7 +383,7 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
         "path": "npx",
         "args": ["-y", "@joemugen/obsidian-cli-mcp"],
         "env": {
-          "OBSIDIAN_BIN": "/opt/homebrew/bin/obsidian",
+          "OBSIDIAN_BIN": "/usr/local/bin/obsidian",
           "OBSIDIAN_VAULT": "MyVault"
         }
       }
@@ -398,7 +399,7 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
           <p>For network or multi-client use. This runs from a checkout of the repository, after <code>npm run build</code>:</p>
           <div class="code-with-copy">
             <pre tabindex="0"><code id="cmd-http">MCP_TRANSPORT=http MCP_PORT=3000 \
-OBSIDIAN_BIN=/opt/homebrew/bin/obsidian \
+OBSIDIAN_BIN=/usr/local/bin/obsidian \
 OBSIDIAN_VAULT=MyVault \
 node dist/index.js</code></pre>
             <button type="button" class="copy" data-copy-target="cmd-http" aria-label="Copy the HTTP transport command" hidden>Copy</button>

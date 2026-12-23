@@ -150,6 +150,12 @@ describe('landing page: content guardrails', () => {
     expect(page).toContain('<code id="install-cmd">npx -y @joemugen/obsidian-cli-mcp</code>')
   })
 
+  it('sends nobody to install paths that do not exist (Homebrew tap, obsidian-cli repo, ~/.claude/mcp.json)', () => {
+    for (const text of [page, read('README.md'), read('CONTRIBUTING.md')]) {
+      expect(text).not.toMatch(/brew\b|homebrew|obsidianmd\/obsidian-cli|\.claude\/mcp\.json/i)
+    }
+  })
+
   it('states the trade-off: Obsidian running and the CLI installed', () => {
     expect(page).toMatch(/desktop app must be (?:running|open)/)
   })
