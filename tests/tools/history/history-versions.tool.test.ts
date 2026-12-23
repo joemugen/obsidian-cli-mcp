@@ -48,4 +48,14 @@ describe('registerHistoryVersionsTool', () => {
     registerHistoryVersionsTool(server as never, makeCli())
     expect(server.registerTool).toHaveBeenCalledWith('obsidian_history_versions', expect.objectContaining({ title: 'History Versions' }), expect.any(Function))
   })
+
+  it('describes the output format and which version is the most recent', () => {
+    const server = { registerTool: vi.fn() }
+    registerHistoryVersionsTool(server as never, makeCli())
+    expect(server.registerTool).toHaveBeenCalledWith(
+      'obsidian_history_versions',
+      expect.objectContaining({ description: expect.stringMatching(/version number.*date.*size.*1.*most recent/s) }),
+      expect.any(Function),
+    )
+  })
 })

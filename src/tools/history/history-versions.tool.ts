@@ -23,7 +23,7 @@ export function registerHistoryVersionsTool(server: McpServer, cli: ObsidianCliS
     {
       title: 'History Versions',
       description:
-        'List the versions of a single note kept by the File Recovery plugin. Use this when the user wants to see the available versions of a note, or before obsidian_history_read or obsidian_history_restore to find the version number to pass.',
+        'List the versions of a single note kept by the File Recovery plugin. Returns the note path, then one line per version: version number, date and size, where 1 is the most recent. Use this when the user wants to see the available versions of a note, or before obsidian_history_read or obsidian_history_restore to find the version number to pass.',
       inputSchema: {
         file: z.string().optional().describe('Note name (fuzzy match, like wikilinks)'),
         path: z.string().optional().describe('Exact file path (e.g. folder/note.md)'),
