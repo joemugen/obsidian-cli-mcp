@@ -1,6 +1,6 @@
 # obsidian-cli-mcp
 
-MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 78 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
+MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 79 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
 
 ## Requirements
 
@@ -194,6 +194,7 @@ Available on `obsidian_create_note`, `obsidian_append_note`, `obsidian_prepend_n
 | `obsidian_vault_info` | Show vault name, path and file count |
 | `obsidian_list_files` | List files, optionally filtered by folder or extension |
 | `obsidian_list_folders` | List all folders |
+| `obsidian_folder_info` | Get the file count, subfolder count or size of a folder |
 | `obsidian_list_vaults` | List all Obsidian vaults |
 | `obsidian_version` | Get Obsidian and CLI version |
 | `obsidian_list_recents` | List recently opened files |

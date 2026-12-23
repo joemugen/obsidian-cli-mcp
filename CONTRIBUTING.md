@@ -51,7 +51,7 @@ src/
 │   └── obsidian-cli.service.ts # spawn() wrapper around the CLI binary
 └── tools/
     ├── notes/        # 10 tools
-    ├── vault/        # 3 tools
+    ├── vault/        # 9 tools
     ├── search/       # 2 tools
     ├── properties/   # 4 tools
     ├── tags/         # 2 tools

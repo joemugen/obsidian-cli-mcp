@@ -9,6 +9,7 @@ import { registerDeleteNoteTool } from './tools/notes/delete-note.tool.js'
 import { registerVaultInfoTool } from './tools/vault/vault-info.tool.js'
 import { registerListFilesTool } from './tools/vault/list-files.tool.js'
 import { registerListFoldersTool } from './tools/vault/list-folders.tool.js'
+import { registerFolderInfoTool } from './tools/vault/folder-info.tool.js'
 import { registerSearchNotesTool } from './tools/search/search-notes.tool.js'
 import { registerSearchContextTool } from './tools/search/search-context.tool.js'
 import { registerListPropertiesTool } from './tools/properties/list-properties.tool.js'
@@ -96,6 +97,7 @@ export function createServer(): McpServer {
   registerVaultInfoTool(server, cli)
   registerListFilesTool(server, cli)
   registerListFoldersTool(server, cli)
+  registerFolderInfoTool(server, cli)
   registerSearchNotesTool(server, cli)
   registerSearchContextTool(server, cli)
   registerListPropertiesTool(server, cli)
