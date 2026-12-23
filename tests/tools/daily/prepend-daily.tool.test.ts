@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { prependDailyHandler, registerPrependDailyTool } from '../../../src/tools/daily/prepend-daily.tool.js'
+import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
 
 const makeCli = () => ({ run: vi.fn() }) as unknown as ObsidianCliService
 
@@ -62,5 +63,37 @@ describe('registerPrependDailyTool', () => {
     expect(inputSchema.heading.safeParse('Tasks').success).toBe(true)
     expect(inputSchema.heading.safeParse(undefined).success).toBe(true)
     expect(inputSchema.heading.safeParse(42).success).toBe(false)
+  })
+})
+
+describe('obsidian_prepend_daily UI options', () => {
+  it('sends open and paneType to the CLI so the daily note is shown in a split', async () => {
+    const cli = await callRegisteredTool(registerPrependDailyTool, { content: 'Entry', open: true, paneType: 'split' })
+
+    expect(cli.run).toHaveBeenCalledWith('daily:prepend', { content: 'Entry', open: true, paneType: 'split' })
+  })
+
+  it('exposes open as an optional boolean in the input schema', () => {
+    const server = { registerTool: vi.fn() }
+    registerPrependDailyTool(server as never, makeCli())
+    const { inputSchema } = server.registerTool.mock.calls[0][1]
+    expect(inputSchema.open.safeParse(true).success).toBe(true)
+    expect(inputSchema.open.safeParse(undefined).success).toBe(true)
+    expect(inputSchema.open.safeParse('yes').success).toBe(false)
+  })
+
+  it.each(['tab', 'split', 'window'])('accepts paneType %s', (paneType) => {
+    const server = { registerTool: vi.fn() }
+    registerPrependDailyTool(server as never, makeCli())
+    const { inputSchema } = server.registerTool.mock.calls[0][1]
+    expect(inputSchema.paneType.safeParse(paneType).success).toBe(true)
+  })
+
+  it('rejects an unknown paneType and accepts none', () => {
+    const server = { registerTool: vi.fn() }
+    registerPrependDailyTool(server as never, makeCli())
+    const { inputSchema } = server.registerTool.mock.calls[0][1]
+    expect(inputSchema.paneType.safeParse('popup').success).toBe(false)
+    expect(inputSchema.paneType.safeParse(undefined).success).toBe(true)
   })
 })
