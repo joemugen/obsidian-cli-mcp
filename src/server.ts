@@ -103,6 +103,7 @@ import { registerSyncOpenTool } from './tools/sync/sync-open.tool.js'
 import { registerOptInToolGroups, type OptInToolGroup } from './opt-in-tool-groups.js'
 import { registerDevTools } from './tools/dev/register-dev-tools.js'
 import { registerLifecycleTools } from './tools/lifecycle/register-lifecycle-tools.js'
+import { PACKAGE_VERSION } from './package-version.js'
 
 const OPT_IN_TOOL_GROUPS: readonly OptInToolGroup[] = [
   { envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerDevTools },
@@ -115,7 +116,7 @@ export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
     env['OBSIDIAN_VAULT'] || undefined,
   )
 
-  const server = new McpServer({ name: 'obsidian-cli-mcp', version: '0.1.0' })
+  const server = new McpServer({ name: 'obsidian-cli-mcp', version: PACKAGE_VERSION })
 
   registerReadNoteTool(server, cli)
   registerCreateNoteTool(server, cli)
