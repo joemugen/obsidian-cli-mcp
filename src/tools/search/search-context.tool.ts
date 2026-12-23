@@ -6,6 +6,8 @@ type SearchContextParams = {
   query: string
   path: string | undefined
   limit: string | undefined
+  case?: boolean
+  format?: 'text' | 'json'
   vault: string | undefined
 }
 
@@ -28,6 +30,8 @@ export function registerSearchContextTool(server: McpServer, cli: ObsidianCliSer
         query: z.string().describe('Search query (required)'),
         path: z.string().optional().describe('Limit search to this folder'),
         limit: z.string().optional().describe('Maximum number of results'),
+        case: z.boolean().optional().describe('Case-sensitive search'),
+        format: z.enum(['text', 'json']).optional().describe('Output format (default: text)'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },

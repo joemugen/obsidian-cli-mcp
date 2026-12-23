@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { searchContextHandler, registerSearchContextTool } from '../../../src/tools/search/search-context.tool.js'
+import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
 
 const makeCli = () => ({ run: vi.fn() }) as unknown as ObsidianCliService
 
@@ -31,5 +32,15 @@ describe('registerSearchContextTool', () => {
     const server = { registerTool: vi.fn() }
     registerSearchContextTool(server as never, makeCli())
     expect(server.registerTool).toHaveBeenCalledWith('obsidian_search_context', expect.objectContaining({ title: 'Search with Context' }), expect.any(Function))
+  })
+
+  it('forwards the output options to the CLI', async () => {
+    const cli = await callRegisteredTool(registerSearchContextTool, { query: 'TDD', case: true, format: 'json' })
+
+    expect(cli.run).toHaveBeenCalledWith('search:context', expect.objectContaining({ query: 'TDD', case: true, format: 'json' }))
+  })
+
+  it('rejects a format value the CLI does not accept', async () => {
+    await expect(callRegisteredTool(registerSearchContextTool, { query: 'TDD', case: true, format: 'xml' })).rejects.toThrow()
   })
 })
