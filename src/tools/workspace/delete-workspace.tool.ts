@@ -21,6 +21,7 @@ export function registerDeleteWorkspaceTool(server: McpServer, cli: ObsidianCliS
         'Delete a saved workspace. This cannot be undone. ' +
         'Use this when the user explicitly asks to delete or remove a saved workspace. ' +
         'Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true.',
+      annotations: { destructiveHint: true },
       inputSchema: {
         name: z.string().min(1).describe('Name of the saved workspace to delete'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),

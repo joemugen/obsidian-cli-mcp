@@ -92,4 +92,8 @@ describe('registerPublishAddTool', () => {
     expect(inputSchema.path.safeParse(undefined).success).toBe(true)
     expect(inputSchema.path.safeParse('folder/note.md').success).toBe(true)
   })
+
+  it('is annotated as destructive so clients ask before running it', () => {
+    expect(register().registerTool.mock.calls[0][1].annotations).toEqual(expect.objectContaining({ destructiveHint: true }))
+  })
 })

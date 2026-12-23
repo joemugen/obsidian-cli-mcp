@@ -21,6 +21,7 @@ export function registerPublishRemoveTool(server: McpServer, cli: ObsidianCliSer
       description:
         'Remove a note from Obsidian Publish so it is no longer part of the published site. Use this when the user asks to unpublish a note. file or path is required, the active note is never used. ' +
         'Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true.',
+      annotations: { destructiveHint: true },
       inputSchema: {
         file: z.string().optional().describe('Note name (resolved like a wikilink)'),
         path: z.string().optional().describe('Exact note path (e.g. folder/note.md)'),

@@ -21,6 +21,7 @@ export function registerPublishAddTool(server: McpServer, cli: ObsidianCliServic
       description:
         'Add a note to Obsidian Publish; this can make the note publicly visible on the published site. Use this only when the user explicitly asks to publish a note. file or path is required, the active note is never used. ' +
         'Requires the Publish core plugin: if it is disabled, the CLI error is returned with isError:true.',
+      annotations: { destructiveHint: true },
       inputSchema: {
         file: z.string().optional().describe('Note name (resolved like a wikilink)'),
         path: z.string().optional().describe('Exact note path (e.g. folder/note.md)'),

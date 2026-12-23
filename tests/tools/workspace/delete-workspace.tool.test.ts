@@ -75,4 +75,8 @@ describe('registerDeleteWorkspaceTool', () => {
     const { inputSchema } = register().registerTool.mock.calls[0][1]
     expect(inputSchema.name.safeParse('').success).toBe(false)
   })
+
+  it('is annotated as destructive so clients ask before running it', () => {
+    expect(register().registerTool.mock.calls[0][1].annotations).toEqual(expect.objectContaining({ destructiveHint: true }))
+  })
 })
