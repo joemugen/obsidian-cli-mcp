@@ -23,7 +23,8 @@ export function registerHistoryRestoreTool(server: McpServer, cli: ObsidianCliSe
     'obsidian_history_restore',
     {
       title: 'History Restore',
-      description: 'Restore a note to a specific version from the File Recovery plugin history',
+      description:
+        'Restore a note to a specific version from the File Recovery plugin history. Use obsidian_history_versions first to list the available version numbers of the note.',
       inputSchema: {
         file: z.string().optional().describe('Note name (fuzzy match, like wikilinks)'),
         path: z.string().optional().describe('Exact file path (e.g. folder/note.md)'),

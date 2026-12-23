@@ -23,7 +23,8 @@ export function registerHistoryReadTool(server: McpServer, cli: ObsidianCliServi
     'obsidian_history_read',
     {
       title: 'History Read',
-      description: 'Read a specific version of a note from the File Recovery plugin history',
+      description:
+        'Read a specific version of a note from the File Recovery plugin history. Use obsidian_history_versions first to list the available version numbers of the note.',
       inputSchema: {
         file: z.string().optional().describe('Note name (fuzzy match, like wikilinks)'),
         path: z.string().optional().describe('Exact file path (e.g. folder/note.md)'),

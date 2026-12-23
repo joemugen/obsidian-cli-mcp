@@ -40,4 +40,14 @@ describe('registerHistoryListTool', () => {
     registerHistoryListTool(server as never, makeCli())
     expect(server.registerTool).toHaveBeenCalledWith('obsidian_history_list', expect.objectContaining({ title: 'History List' }), expect.any(Function))
   })
+
+  it('describes the list as files that have history, and points to obsidian_history_versions', () => {
+    const server = { registerTool: vi.fn() }
+    registerHistoryListTool(server as never, makeCli())
+    expect(server.registerTool).toHaveBeenCalledWith(
+      'obsidian_history_list',
+      expect.objectContaining({ description: expect.stringMatching(/files that have.*obsidian_history_versions/s) }),
+      expect.any(Function),
+    )
+  })
 })

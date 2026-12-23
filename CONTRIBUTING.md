@@ -61,7 +61,7 @@ src/
     ├── templates/    # 3 tools
     ├── bookmarks/    # 2 tools
     ├── plugins/      # 7 tools
-    ├── history/      # 3 tools
+    ├── history/      # 4 tools
     ├── sync/         # 5 tools
     ├── bases/        # 4 tools
     ├── workspace/    # 3 tools

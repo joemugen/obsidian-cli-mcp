@@ -47,6 +47,7 @@ import { registerUninstallPluginTool } from './tools/plugins/uninstall-plugin.to
 import { registerHistoryListTool } from './tools/history/history-list.tool.js'
 import { registerHistoryReadTool } from './tools/history/history-read.tool.js'
 import { registerHistoryRestoreTool } from './tools/history/history-restore.tool.js'
+import { registerHistoryVersionsTool } from './tools/history/history-versions.tool.js'
 import { registerSyncStatusTool } from './tools/sync/sync-status.tool.js'
 import { registerSyncHistoryTool } from './tools/sync/sync-history.tool.js'
 import { registerSyncReadTool } from './tools/sync/sync-read.tool.js'
@@ -135,6 +136,7 @@ export function createServer(): McpServer {
   registerHistoryListTool(server, cli)
   registerHistoryReadTool(server, cli)
   registerHistoryRestoreTool(server, cli)
+  registerHistoryVersionsTool(server, cli)
   registerSyncStatusTool(server, cli)
   registerSyncHistoryTool(server, cli)
   registerSyncReadTool(server, cli)

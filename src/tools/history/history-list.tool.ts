@@ -18,7 +18,8 @@ export function registerHistoryListTool(server: McpServer, cli: ObsidianCliServi
     'obsidian_history_list',
     {
       title: 'History List',
-      description: 'List all file versions tracked by the File Recovery plugin',
+      description:
+        'List the files that have a version history in the File Recovery plugin (files, not versions). Use obsidian_history_versions to list the versions of one note.',
       inputSchema: {
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
