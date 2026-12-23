@@ -1,6 +1,8 @@
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect, vi } from 'vitest'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { createServer } from '../src/server.js'
 
@@ -36,7 +38,20 @@ const registeredToolNames = (env: NodeJS.ProcessEnv = {}): string[] => {
   return names
 }
 
+const packageVersion = (): string =>
+  JSON.parse(readFileSync(join(import.meta.dirname, '../package.json'), 'utf8')).version
+
 describe('createServer', () => {
+  it('announces the version of package.json to its clients', async () => {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+    const client = new Client({ name: 'test-client', version: '0.0.0' })
+
+    await Promise.all([createServer({}).connect(serverTransport), client.connect(clientTransport)])
+
+    expect(client.getServerVersion()).toMatchObject({ name: 'obsidian-cli-mcp', version: packageVersion() })
+    await client.close()
+  })
+
   it('registers every tool file exactly once when the dev tools are enabled', () => {
     const names = registeredToolNames({ OBSIDIAN_ENABLE_DEV_TOOLS: '1' })
 
