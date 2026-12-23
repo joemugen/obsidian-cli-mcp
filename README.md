@@ -195,7 +195,7 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 }
 ```
 
-- **Two tools are sensitive.** `obsidian_dev_cdp` runs an arbitrary Chrome DevTools Protocol command against the app, and `obsidian_dev_screenshot` writes an image file to disk. Their descriptions say so and ask the model to call them only on an explicit request. Enable the variable only for clients and sessions you trust. The HTTP transport listens on all interfaces without authentication: with `MCP_TRANSPORT=http`, every client that can reach the port gets these tools.
+- **Two tools are sensitive.** `obsidian_dev_cdp` runs an arbitrary Chrome DevTools Protocol command against the app, and `obsidian_dev_screenshot` writes an image file to disk. Their descriptions say so and ask the model to call them only on an explicit request. Enable the variable only for clients and sessions you trust. The HTTP transport has no authentication and listens on `127.0.0.1` by default: with `MCP_TRANSPORT=http`, every program on your machine gets these tools, and every machine that can reach the port if you set `MCP_HOST=0.0.0.0`.
 - **Some tools change the state of the running app**: `obsidian_dev_debug` (debugger), `obsidian_dev_mobile` (mobile emulation), `obsidian_devtools` (dev tools window) and `obsidian_reload_plugin`, plus `clear` on `obsidian_dev_console` and `obsidian_dev_errors` (empties the buffer).
 - Boolean options (`clear`, `total`, `text`, …) are sent to the CLI as bare flags, and `obsidian_dev_debug` / `obsidian_dev_mobile` send a bare `on` or `off`.
 - Parameters were checked against Obsidian CLI 1.16.2.

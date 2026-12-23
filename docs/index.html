@@ -54,7 +54,7 @@
         </div>
 
         <ul class="facts">
-          <li><!--count-->93<!--/count--> tools</li>
+          <li><!--count-->100<!--/count--> tools, plus <!--optin-count-->15<!--/optin-count--> opt-in developer and app tools</li>
           <li>Setup guides for Claude Code, Claude Desktop, Cursor and Zed</li>
           <li>AGPL-3.0</li>
         </ul>
@@ -271,7 +271,7 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
           <li>The Obsidian CLI enabled: in Obsidian, go to <strong>Settings → General</strong>, turn on <strong>Command line interface</strong> and follow the prompt to register it. See the <a href="https://obsidian.md/help/cli">official CLI documentation</a> if it does not work. Registration puts <code>obsidian</code> here: a symlink at <code>/usr/local/bin/obsidian</code> on macOS, a copy at <code>~/.local/bin/obsidian</code> on Linux (add <code>~/.local/bin</code> to your <code>PATH</code>), and <code>Obsidian.com</code> on your <code>PATH</code> on Windows.</li>
           <li>Node.js 22 or newer.</li>
         </ul>
-        <p><strong>Tested versions:</strong> tool parameters were checked against Obsidian CLI 1.15.1 and 1.16.2. 1.15.1 is the minimum tested version. Check yours with <code>obsidian version</code>.</p>
+        <p><strong>Tested versions:</strong> tool parameters were checked against Obsidian CLI 1.15.1 and 1.16.2. 1.15.1 is the minimum tested version. The tools that open views in the app and the app lifecycle tools were checked against 1.16.2 only, and <code>obsidian_open_random</code> was not checked against a live CLI. Check yours with <code>obsidian version</code>.</p>
         <p><strong>Platform notes:</strong> fully tested on macOS. Linux is supported. Windows support is untested: env var injection (<code>HOME</code>/<code>TMPDIR</code>) may behave differently, and contributions are welcome.</p>
 
         <h3>Configuration</h3>
@@ -285,6 +285,7 @@ tool › obsidian_query_base {"path":"Reading List.base","view":"Currently readi
               <tr><th scope="row"><code>OBSIDIAN_VAULT</code></th><td>Default vault name</td><td>active vault</td></tr>
               <tr><th scope="row"><code>MCP_TRANSPORT</code></th><td><code>stdio</code> or <code>http</code></td><td><code>stdio</code></td></tr>
               <tr><th scope="row"><code>MCP_PORT</code></th><td>HTTP port (when <code>MCP_TRANSPORT=http</code>)</td><td><code>3000</code></td></tr>
+              <tr><th scope="row"><code>OBSIDIAN_ENABLE_DEV_TOOLS</code></th><td>Set to <code>1</code> to register the <a href="#tools-optin">opt-in developer and app lifecycle tools</a></td><td>unset (tools absent)</td></tr>
               <tr><th scope="row"><code>MCP_HOST</code></th><td>Address the HTTP server listens on (when <code>MCP_TRANSPORT=http</code>)</td><td><code>127.0.0.1</code></td></tr>
             </tbody>
           </table>
@@ -421,7 +422,8 @@ node dist/index.js</code></pre>
           <li><strong>Local by default.</strong> It talks to Obsidian by running the Obsidian CLI on your machine. The default stdio transport opens no port.</li>
           <li><strong>The optional HTTP transport is the exception.</strong> It opens a port, on <code>127.0.0.1</code> unless you change <code>MCP_HOST</code>, with no authentication (see the warning above).</li>
           <li><strong>Where your notes go next is up to your AI client.</strong> The server returns note content to the client you connect; what that client does with it is outside this project.</li>
-          <li><strong>Obsidian has its own network behaviour</strong>, for example Sync, and downloads when a community plugin or theme is installed through the install tools.</li>
+          <li><strong>Obsidian has its own network behaviour</strong>, for example Sync, Publish, the web viewer, and downloads when a community plugin or theme is installed through the install tools.</li>
+          <li><strong>The developer tools are off unless you turn them on.</strong> They need <code>OBSIDIAN_ENABLE_DEV_TOOLS=1</code>. Without it they are not registered, so a client cannot see or call them.</li>
           <li><strong>The agent can change your vault.</strong> Tools create, move, rename and delete notes, set properties, run Obsidian commands and evaluate JavaScript inside Obsidian. Review what your client allows the agent to call.</li>
         </ul>
         <p>This describes the current code, which is open source: you can check it.</p>
@@ -429,18 +431,41 @@ node dist/index.js</code></pre>
 
       <section id="tools" aria-labelledby="tools-title">
         <h2 id="tools-title">Tools</h2>
-        <p class="lead"><!--count-->93<!--/count--> tools, listed from the source code. The same data is available as <a href="tools.json">tools.json</a>.</p>
+        <p class="lead"><!--count-->100<!--/count--> tools, listed from the source code. The same data is available as <a href="tools.json">tools.json</a>.</p>
+        <p>On top of those, <!--optin-count-->15<!--/optin-count--> developer and app lifecycle tools are off by default. They are listed at the end and marked <span class="badge">opt-in</span>.</p>
+        <h3>Tools that open something in the app</h3>
+        <p>The <code>open_*</code> tools, <code>obsidian_history_open</code> and <code>obsidian_sync_open</code> change what you see in Obsidian: a file, a tab, the search view, a version history. The matching read tools return the same data as text. The <code>open</code> and <code>newtab</code> options of note and Base creation, and <code>open</code> and <code>paneType</code> on the daily note tools, do the same after writing.</p>
         <h3>Tools that need a core plugin</h3>
         <p>Unique note creator (<code>obsidian_create_unique_note</code>), Workspaces, Web viewer and Publish are Obsidian core plugins. Each of their tools names the plugin it needs in its description. If the plugin is off, the tool returns Obsidian's own error with <code>isError: true</code>. Turn the plugin on in Obsidian under <strong>Settings → Core plugins</strong>.</p>
         <h3>Writing text with backslashes</h3>
         <p>The Obsidian CLI turns a literal <code>\n</code> or <code>\t</code> in <code>content</code> into a newline or a tab, which alters text such as <code>\theta</code> or <code>C:\new</code>. Pass <code>raw: true</code> to keep backslashes as typed. It is available on <code>obsidian_create_note</code>, <code>obsidian_create_unique_note</code>, <code>obsidian_append_note</code>, <code>obsidian_prepend_note</code>, <code>obsidian_create_base_item</code>, <code>obsidian_append_daily</code> and <code>obsidian_prepend_daily</code>, is off by default, and needs Obsidian CLI 1.16 or later.</p>
+
+<h3 id="tools-optin">Opt-in developer and app lifecycle tools</h3>
+        <p>The Obsidian CLI developer commands and four app lifecycle commands act on the running app, not on your notes, so they are not exposed by default. Set <code>OBSIDIAN_ENABLE_DEV_TOOLS=1</code> in the environment of the MCP server to register them. Any other value, or no variable, leaves them out.</p>
+        <div class="code-with-copy">
+          <pre tabindex="0"><code id="cfg-dev-tools">{
+  "mcpServers": {
+    "obsidian-cli": {
+      "command": "npx",
+      "args": ["-y", "@joemugen/obsidian-cli-mcp"],
+      "env": { "OBSIDIAN_ENABLE_DEV_TOOLS": "1" }
+    }
+  }
+}</code></pre>
+          <button type="button" class="copy" data-copy-target="cfg-dev-tools" aria-label="Copy the developer tools configuration" hidden>Copy</button>
+        </div>
+        <ul class="plain">
+          <li><strong>Two tools are sensitive.</strong> <code>obsidian_dev_cdp</code> runs an arbitrary Chrome DevTools Protocol command against the app, and <code>obsidian_dev_screenshot</code> writes an image file to disk. Their descriptions say so and ask the model to call them only on an explicit request. Turn the variable on only for clients and sessions you trust.</li>
+          <li><strong>Some tools change the state of the running app:</strong> the debugger, mobile emulation, the dev tools window and plugin reload. The lifecycle tools pause Sync, switch restricted mode (community plugins off), reload the vault and restart the whole app.</li>
+          <li><strong>With the HTTP transport,</strong> every client that can reach the port gets these tools, and the port has no authentication (see the warning in the setup section).</li>
+        </ul>
 
 <!-- catalog:start -->
 <nav class="tool-nav" aria-label="Tool categories">
 <ul>
 <li><a href="#tools-notes">Notes</a> <span class="count">13</span></li>
 <li><a href="#tools-vault">Vault</a> <span class="count">9</span></li>
-<li><a href="#tools-search">Search</a> <span class="count">2</span></li>
+<li><a href="#tools-search">Search</a> <span class="count">3</span></li>
 <li><a href="#tools-properties">Frontmatter</a> <span class="count">4</span></li>
 <li><a href="#tools-tags">Tags</a> <span class="count">2</span></li>
 <li><a href="#tools-links">Links</a> <span class="count">5</span></li>
@@ -449,15 +474,17 @@ node dist/index.js</code></pre>
 <li><a href="#tools-templates">Templates</a> <span class="count">3</span></li>
 <li><a href="#tools-bookmarks">Bookmarks</a> <span class="count">2</span></li>
 <li><a href="#tools-plugins">Plugins</a> <span class="count">7</span></li>
-<li><a href="#tools-history">History</a> <span class="count">4</span></li>
-<li><a href="#tools-sync">Sync</a> <span class="count">5</span></li>
-<li><a href="#tools-workspace">Workspace</a> <span class="count">7</span></li>
+<li><a href="#tools-history">History</a> <span class="count">5</span></li>
+<li><a href="#tools-sync">Sync</a> <span class="count">6</span></li>
+<li><a href="#tools-workspace">Workspace</a> <span class="count">11</span></li>
 <li><a href="#tools-commands">Commands &amp; Hotkeys</a> <span class="count">4</span></li>
 <li><a href="#tools-themes">Themes</a> <span class="count">5</span></li>
 <li><a href="#tools-snippets">Snippets</a> <span class="count">4</span></li>
 <li><a href="#tools-bases">Bases</a> <span class="count">4</span></li>
 <li><a href="#tools-publish">Publish</a> <span class="count">6</span></li>
-<li><a href="#tools-web">Web</a> <span class="count">1</span></li>
+<li><a href="#tools-web">Web viewer</a> <span class="count">1</span></li>
+<li><a href="#tools-dev">Developer</a> <span class="badge">opt-in</span> <span class="count">11</span></li>
+<li><a href="#tools-lifecycle">App lifecycle</a> <span class="badge">opt-in</span> <span class="count">4</span></li>
 </ul>
 </nav>
 <section class="tool-group" id="tools-notes" aria-labelledby="tools-notes-title">
@@ -515,8 +542,10 @@ node dist/index.js</code></pre>
 </dl>
 </section>
 <section class="tool-group" id="tools-search" aria-labelledby="tools-search-title">
-<h3 id="tools-search-title">Search <span class="count">2</span></h3>
+<h3 id="tools-search-title">Search <span class="count">3</span></h3>
 <dl>
+<div class="tool"><dt><code>obsidian_open_search</code> <span class="tool-title">Open Search</span></dt>
+<dd>Open the search view of the Obsidian app, optionally with an initial query. Use this when the user asks to show the search results on screen. It changes what the user sees; to get the results as text, use obsidian_search instead.</dd></div>
 <div class="tool"><dt><code>obsidian_search</code> <span class="tool-title">Search Notes</span></dt>
 <dd>Search the vault for text, optionally limited to a folder</dd></div>
 <div class="tool"><dt><code>obsidian_search_context</code> <span class="tool-title">Search with Context</span></dt>
@@ -622,10 +651,12 @@ node dist/index.js</code></pre>
 </dl>
 </section>
 <section class="tool-group" id="tools-history" aria-labelledby="tools-history-title">
-<h3 id="tools-history-title">History <span class="count">4</span></h3>
+<h3 id="tools-history-title">History <span class="count">5</span></h3>
 <dl>
 <div class="tool"><dt><code>obsidian_history_list</code> <span class="tool-title">History List</span></dt>
 <dd>List the files that have a version history in the File Recovery plugin (files, not versions). Use obsidian_history_versions to list the versions of one note.</dd></div>
+<div class="tool"><dt><code>obsidian_history_open</code> <span class="tool-title">History Open</span></dt>
+<dd>Open the File Recovery view of a note in the Obsidian app (requires the File Recovery plugin). Use this when the user asks to see the version history of a note on screen. It changes what the user sees; to get the versions as text, use obsidian_history_versions instead.</dd></div>
 <div class="tool"><dt><code>obsidian_history_read</code> <span class="tool-title">History Read</span></dt>
 <dd>Read a specific version of a note from the File Recovery plugin history. Use obsidian_history_versions first to list the available version numbers of the note.</dd></div>
 <div class="tool"><dt><code>obsidian_history_restore</code> <span class="tool-title">History Restore</span></dt>
@@ -635,12 +666,14 @@ node dist/index.js</code></pre>
 </dl>
 </section>
 <section class="tool-group" id="tools-sync" aria-labelledby="tools-sync-title">
-<h3 id="tools-sync-title">Sync <span class="count">5</span></h3>
+<h3 id="tools-sync-title">Sync <span class="count">6</span></h3>
 <dl>
 <div class="tool"><dt><code>obsidian_sync_deleted</code> <span class="tool-title">Sync Deleted</span></dt>
 <dd>List files deleted from the vault that are still in Obsidian Sync history</dd></div>
 <div class="tool"><dt><code>obsidian_sync_history</code> <span class="tool-title">Sync History</span></dt>
 <dd>List sync history versions for a file (requires Obsidian Sync)</dd></div>
+<div class="tool"><dt><code>obsidian_sync_open</code> <span class="tool-title">Sync Open</span></dt>
+<dd>Open the Obsidian Sync version history of a note in the Obsidian app (requires Obsidian Sync). Use this when the user asks to see the sync history of a note on screen. It changes what the user sees; to get the versions as text, use obsidian_sync_history instead.</dd></div>
 <div class="tool"><dt><code>obsidian_sync_read</code> <span class="tool-title">Sync Read</span></dt>
 <dd>Read a specific sync version of a file (requires Obsidian Sync)</dd></div>
 <div class="tool"><dt><code>obsidian_sync_restore</code> <span class="tool-title">Sync Restore</span></dt>
@@ -650,7 +683,7 @@ node dist/index.js</code></pre>
 </dl>
 </section>
 <section class="tool-group" id="tools-workspace" aria-labelledby="tools-workspace-title">
-<h3 id="tools-workspace-title">Workspace <span class="count">7</span></h3>
+<h3 id="tools-workspace-title">Workspace <span class="count">11</span></h3>
 <dl>
 <div class="tool"><dt><code>obsidian_daily_path</code> <span class="tool-title">Get Daily Note Path</span></dt>
 <dd>Get the file path where today's daily note would be created, without creating it. Use this when the user wants to know the daily note path or folder location.</dd></div>
@@ -662,6 +695,14 @@ node dist/index.js</code></pre>
 <dd>List the saved workspaces (named window and pane layouts) of the vault. Use this when the user asks which workspaces exist or before loading or deleting one. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true.</dd></div>
 <div class="tool"><dt><code>obsidian_load_workspace</code> <span class="tool-title">Load Workspace</span></dt>
 <dd>Load a saved workspace, replacing the current window and pane layout. Use this when the user asks to switch to, restore or open a saved workspace. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true.</dd></div>
+<div class="tool"><dt><code>obsidian_open_daily</code> <span class="tool-title">Open Daily Note</span></dt>
+<dd>Open today's daily note in the Obsidian app, in a tab, a split or a window. Use this when the user asks to open or show the daily note on screen. The note is created if it does not exist yet. To get its path or content, use obsidian_daily_path or obsidian_read_daily instead.</dd></div>
+<div class="tool"><dt><code>obsidian_open_file</code> <span class="tool-title">Open File</span></dt>
+<dd>Open a file in the Obsidian app, optionally in a new tab. Use this when the user asks to open, show or bring up a note in Obsidian. It changes what the user sees on screen; to read the content, use obsidian_read_note instead.</dd></div>
+<div class="tool"><dt><code>obsidian_open_random</code> <span class="tool-title">Open Random Note</span></dt>
+<dd>Open a random note in the Obsidian app, from the whole vault or from a folder, optionally in a new tab. Use this when the user wants to see a random note on screen. It changes what the user sees; to get the content of a random note, use obsidian_random_read instead.</dd></div>
+<div class="tool"><dt><code>obsidian_open_tab</code> <span class="tool-title">Open Tab</span></dt>
+<dd>Open a new tab in the Obsidian app, optionally in a tab group, with a file or a view type. Use this when the user asks to open a new tab. It changes the layout the user sees; use obsidian_list_tabs to list the open tabs and their group IDs.</dd></div>
 <div class="tool"><dt><code>obsidian_save_workspace</code> <span class="tool-title">Save Workspace</span></dt>
 <dd>Save the current window and pane layout as a named workspace. Use this when the user asks to save, store or snapshot the current workspace layout. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true.</dd></div>
 <div class="tool"><dt><code>obsidian_workspace</code> <span class="tool-title">Get Workspace</span></dt>
@@ -740,10 +781,52 @@ node dist/index.js</code></pre>
 </dl>
 </section>
 <section class="tool-group" id="tools-web" aria-labelledby="tools-web-title">
-<h3 id="tools-web-title">Web <span class="count">1</span></h3>
+<h3 id="tools-web-title">Web viewer <span class="count">1</span></h3>
 <dl>
 <div class="tool"><dt><code>obsidian_open_web</code> <span class="tool-title">Open Web Page</span></dt>
 <dd>Open a URL in the Obsidian web viewer. Use this when the user asks to open a web page or a link inside Obsidian. Requires the Web viewer core plugin: if it is disabled, the CLI error is returned with isError:true.</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-dev" aria-labelledby="tools-dev-title">
+<h3 id="tools-dev-title">Developer <span class="count">11</span></h3>
+<p class="optin-note">Off by default. Set <code>OBSIDIAN_ENABLE_DEV_TOOLS=1</code> to register these tools.</p>
+<dl>
+<div class="tool"><dt><code>obsidian_dev_cdp</code> <span class="tool-title">Dev CDP Command</span></dt>
+<dd>SENSITIVE: runs an arbitrary Chrome DevTools Protocol command against the Obsidian app (developer tool, opt-in). It can read or change anything the app can reach, including running code and reading page content. Only call it when the user explicitly asks for a specific CDP method, and never to work around another tool. Use this when the user asks to call a CDP method such as Runtime.evaluate or Page.captureScreenshot.</dd></div>
+<div class="tool"><dt><code>obsidian_dev_console</code> <span class="tool-title">Dev Console</span></dt>
+<dd>Show the console messages captured in the Obsidian app (developer tool, opt-in). Use this when the user asks to see console output, logs or warnings while debugging a plugin, a theme or a snippet. Pass clear to empty the console buffer.</dd></div>
+<div class="tool"><dt><code>obsidian_dev_css</code> <span class="tool-title">Dev CSS Inspect</span></dt>
+<dd>Inspect the CSS rules applied to an element of the Obsidian app, with their source locations (developer tool, opt-in). Use this when the user asks which stylesheet, theme or snippet sets a style, or why an element looks the way it does.</dd></div>
+<div class="tool"><dt><code>obsidian_dev_debug</code> <span class="tool-title">Dev Debugger</span></dt>
+<dd>Attach or detach the Chrome DevTools Protocol debugger of the Obsidian app (developer tool, opt-in). Use this when the user asks to attach or detach the debugger. Changes the state of the running app: detach it when the session is over.</dd></div>
+<div class="tool"><dt><code>obsidian_dev_dom</code> <span class="tool-title">Dev DOM Query</span></dt>
+<dd>Query DOM elements of the Obsidian app with a CSS selector (developer tool, opt-in). Use this when the user asks to inspect the interface, find an element, read its HTML, text, attribute or computed CSS value. Returns the first match unless all is set.</dd></div>
+<div class="tool"><dt><code>obsidian_dev_errors</code> <span class="tool-title">Dev Errors</span></dt>
+<dd>Show the JavaScript errors captured in the Obsidian app (developer tool, opt-in). Use this when the user asks what errors Obsidian or a plugin has thrown. Pass clear to empty the error buffer.</dd></div>
+<div class="tool"><dt><code>obsidian_dev_mobile</code> <span class="tool-title">Dev Mobile Emulation</span></dt>
+<dd>Enable or disable the mobile emulation of the Obsidian app (developer tool, opt-in). Use this when the user asks to test a plugin, a theme or a snippet in the mobile layout. Changes the state of the running app: disable it when the session is over.</dd></div>
+<div class="tool"><dt><code>obsidian_dev_screenshot</code> <span class="tool-title">Dev Screenshot</span></dt>
+<dd>SENSITIVE: takes a screenshot of the Obsidian app and writes the image file to disk (developer tool, opt-in). The image can show note content, and an existing file at the target path may be overwritten. Only call it when the user explicitly asks for a screenshot. Use this when the user asks to capture the Obsidian window.</dd></div>
+<div class="tool"><dt><code>obsidian_dev_startup</code> <span class="tool-title">Dev Start-up Time</span></dt>
+<dd>Show the start-up time breakdown of the Obsidian app (developer tool, opt-in). Use this when the user asks why Obsidian starts slowly or which plugin slows the start-up down.</dd></div>
+<div class="tool"><dt><code>obsidian_devtools</code> <span class="tool-title">Toggle Dev Tools</span></dt>
+<dd>Toggle the Electron developer tools window of the Obsidian app (developer tool, opt-in). Use this when the user asks to open or close the developer tools. It acts on the visible app window, and calling it again reverses it.</dd></div>
+<div class="tool"><dt><code>obsidian_reload_plugin</code> <span class="tool-title">Reload Plugin</span></dt>
+<dd>Reload a plugin in the running Obsidian app (developer tool, opt-in). Use this when the user is developing a plugin and wants to pick up a new build without restarting Obsidian. The plugin code runs again, and its in-memory state is lost.</dd></div>
+</dl>
+</section>
+<section class="tool-group" id="tools-lifecycle" aria-labelledby="tools-lifecycle-title">
+<h3 id="tools-lifecycle-title">App lifecycle <span class="count">4</span></h3>
+<p class="optin-note">Off by default. Set <code>OBSIDIAN_ENABLE_DEV_TOOLS=1</code> to register these tools.</p>
+<dl>
+<div class="tool"><dt><code>obsidian_plugins_restrict</code> <span class="tool-title">Restricted Mode</span></dt>
+<dd>Check, enable or disable restricted mode, which turns the community plugins off (app lifecycle tool, opt-in). Omit enabled to only check the current mode. Only change it when the user explicitly asks: enabling it stops every community plugin in the running app, and disabling it lets community plugins run.</dd></div>
+<div class="tool"><dt><code>obsidian_reload_vault</code> <span class="tool-title">Reload Vault</span></dt>
+<dd>Reload the vault in the running Obsidian app (app lifecycle tool, opt-in). Only call it when the user explicitly asks to reload the vault or the app. The app window restarts its plugins and panes, so any in-memory plugin state is lost.</dd></div>
+<div class="tool"><dt><code>obsidian_restart_app</code> <span class="tool-title">Restart App</span></dt>
+<dd>Restart the whole Obsidian app (app lifecycle tool, opt-in). Only call it when the user explicitly asks to restart Obsidian, never to work around another tool. Every window closes and the app is unreachable until it is back, so the other Obsidian tools can fail in the meantime. To refresh only the vault, use obsidian_reload_vault.</dd></div>
+<div class="tool"><dt><code>obsidian_sync_toggle</code> <span class="tool-title">Pause or Resume Sync</span></dt>
+<dd>Pause or resume Obsidian Sync (app lifecycle tool, opt-in; requires Obsidian Sync). Only call it when the user explicitly asks to pause or resume sync. While sync is paused this vault stops exchanging changes with the other devices: resume it when the user is done.</dd></div>
 </dl>
 </section>
 <!-- catalog:end -->

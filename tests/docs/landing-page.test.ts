@@ -1,8 +1,18 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { generate } from '../../scripts/gen-catalog.mjs'
+import { createServer } from '../../src/server.js'
+
+const registeredToolNames = (env: NodeJS.ProcessEnv = {}): string[] => {
+  const registerTool = vi.spyOn(McpServer.prototype, 'registerTool').mockImplementation(() => undefined as never)
+  createServer(env)
+  const names = registerTool.mock.calls.map(([name]) => name)
+  registerTool.mockRestore()
+  return names
+}
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const docs = join(root, 'docs')
@@ -23,19 +33,38 @@ describe('landing page: generated catalog', () => {
     expect(page).toBe(expected['docs/index.html'])
   })
 
-  it('shows as many tools as server.ts registers', () => {
-    const registered = [...read('src/server.ts').matchAll(/^\s+register\w+\(server, cli\)$/gm)]
-    const shown = [...page.matchAll(/<!--count-->(\d+)<!--\/count-->/g)].map((m) => Number(m[1]))
+  it('shows as many tools as the server registers by default, and as many opt-in tools as the flag adds', () => {
+    const byDefault = registeredToolNames()
+    const withFlag = registeredToolNames({ OBSIDIAN_ENABLE_DEV_TOOLS: '1' })
+    const shown = (marker: string) =>
+      [...page.matchAll(new RegExp(`<!--${marker}-->(\\d+)<!--/${marker}-->`, 'g'))].map((m) => Number(m[1]))
+    const catalog = JSON.parse(read('docs/tools.json'))
 
-    expect(shown.length).toBeGreaterThan(0)
-    expect(new Set(shown)).toEqual(new Set([registered.length]))
-    expect(JSON.parse(read('docs/tools.json')).count).toBe(registered.length)
+    expect(shown('count').length).toBeGreaterThan(0)
+    expect(new Set(shown('count'))).toEqual(new Set([byDefault.length]))
+    expect(new Set(shown('optin-count'))).toEqual(new Set([withFlag.length - byDefault.length]))
+    expect(catalog.count).toBe(byDefault.length)
+    expect(catalog.optInCount).toBe(withFlag.length - byDefault.length)
+  })
+
+  it('marks as opt-in exactly the tools that only the flag registers', () => {
+    const byDefault = registeredToolNames()
+    const flagOnly = registeredToolNames({ OBSIDIAN_ENABLE_DEV_TOOLS: '1' }).filter((name) => !byDefault.includes(name))
+    const catalog = JSON.parse(read('docs/tools.json'))
+    const marked = catalog.categories.flatMap((c: { tools: { name: string; optIn?: string }[] }) =>
+      c.tools.filter((t) => t.optIn).map((t) => t.name),
+    )
+
+    expect(flagOnly.length).toBeGreaterThan(0)
+    expect([...marked].sort()).toEqual([...flagOnly].sort())
+    expect(page).toContain('OBSIDIAN_ENABLE_DEV_TOOLS=1')
   })
 
   it('lists every tool once', () => {
     const listed = [...page.matchAll(/<dt><code>(obsidian_\w+)<\/code>/g)].map((m) => m[1])
+    const catalog = JSON.parse(read('docs/tools.json'))
 
-    expect(listed).toHaveLength(JSON.parse(read('docs/tools.json')).count)
+    expect(listed).toHaveLength(catalog.count + catalog.optInCount)
     expect(new Set(listed).size).toBe(listed.length)
   })
 })
@@ -124,7 +153,7 @@ describe('landing page: links and structure', () => {
   it('exposes the repository setup blocks as valid JSON mentioning the package', () => {
     const blocks = [...page.matchAll(/<code id="cfg-[\w-]+">([\s\S]*?)<\/code>/g)].map((m) => m[1])
 
-    expect(blocks).toHaveLength(4)
+    expect(blocks).toHaveLength(5)
     for (const block of blocks) {
       expect(() => JSON.parse(block)).not.toThrow()
       expect(block).toContain('@joemugen/obsidian-cli-mcp')

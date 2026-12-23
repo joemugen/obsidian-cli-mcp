@@ -1,6 +1,7 @@
 {
   "source": "src/tools/**/*.tool.ts",
-  "count": 93,
+  "count": 100,
+  "optInCount": 15,
   "categories": [
     {
       "id": "notes",
@@ -129,8 +130,13 @@
     {
       "id": "search",
       "label": "Search",
-      "count": 2,
+      "count": 3,
       "tools": [
+        {
+          "name": "obsidian_open_search",
+          "title": "Open Search",
+          "description": "Open the search view of the Obsidian app, optionally with an initial query. Use this when the user asks to show the search results on screen. It changes what the user sees; to get the results as text, use obsidian_search instead."
+        },
         {
           "name": "obsidian_search",
           "title": "Search Notes",
@@ -347,12 +353,17 @@
     {
       "id": "history",
       "label": "History",
-      "count": 4,
+      "count": 5,
       "tools": [
         {
           "name": "obsidian_history_list",
           "title": "History List",
           "description": "List the files that have a version history in the File Recovery plugin (files, not versions). Use obsidian_history_versions to list the versions of one note."
+        },
+        {
+          "name": "obsidian_history_open",
+          "title": "History Open",
+          "description": "Open the File Recovery view of a note in the Obsidian app (requires the File Recovery plugin). Use this when the user asks to see the version history of a note on screen. It changes what the user sees; to get the versions as text, use obsidian_history_versions instead."
         },
         {
           "name": "obsidian_history_read",
@@ -374,7 +385,7 @@
     {
       "id": "sync",
       "label": "Sync",
-      "count": 5,
+      "count": 6,
       "tools": [
         {
           "name": "obsidian_sync_deleted",
@@ -385,6 +396,11 @@
           "name": "obsidian_sync_history",
           "title": "Sync History",
           "description": "List sync history versions for a file (requires Obsidian Sync)"
+        },
+        {
+          "name": "obsidian_sync_open",
+          "title": "Sync Open",
+          "description": "Open the Obsidian Sync version history of a note in the Obsidian app (requires Obsidian Sync). Use this when the user asks to see the sync history of a note on screen. It changes what the user sees; to get the versions as text, use obsidian_sync_history instead."
         },
         {
           "name": "obsidian_sync_read",
@@ -406,7 +422,7 @@
     {
       "id": "workspace",
       "label": "Workspace",
-      "count": 7,
+      "count": 11,
       "tools": [
         {
           "name": "obsidian_daily_path",
@@ -432,6 +448,26 @@
           "name": "obsidian_load_workspace",
           "title": "Load Workspace",
           "description": "Load a saved workspace, replacing the current window and pane layout. Use this when the user asks to switch to, restore or open a saved workspace. Requires the Workspaces core plugin: if it is disabled, the CLI error is returned with isError:true."
+        },
+        {
+          "name": "obsidian_open_daily",
+          "title": "Open Daily Note",
+          "description": "Open today's daily note in the Obsidian app, in a tab, a split or a window. Use this when the user asks to open or show the daily note on screen. The note is created if it does not exist yet. To get its path or content, use obsidian_daily_path or obsidian_read_daily instead."
+        },
+        {
+          "name": "obsidian_open_file",
+          "title": "Open File",
+          "description": "Open a file in the Obsidian app, optionally in a new tab. Use this when the user asks to open, show or bring up a note in Obsidian. It changes what the user sees on screen; to read the content, use obsidian_read_note instead."
+        },
+        {
+          "name": "obsidian_open_random",
+          "title": "Open Random Note",
+          "description": "Open a random note in the Obsidian app, from the whole vault or from a folder, optionally in a new tab. Use this when the user wants to see a random note on screen. It changes what the user sees; to get the content of a random note, use obsidian_random_read instead."
+        },
+        {
+          "name": "obsidian_open_tab",
+          "title": "Open Tab",
+          "description": "Open a new tab in the Obsidian app, optionally in a tab group, with a file or a view type. Use this when the user asks to open a new tab. It changes the layout the user sees; use obsidian_list_tabs to list the open tabs and their group IDs."
         },
         {
           "name": "obsidian_save_workspace",
@@ -597,13 +633,119 @@
     },
     {
       "id": "web",
-      "label": "Web",
+      "label": "Web viewer",
       "count": 1,
       "tools": [
         {
           "name": "obsidian_open_web",
           "title": "Open Web Page",
           "description": "Open a URL in the Obsidian web viewer. Use this when the user asks to open a web page or a link inside Obsidian. Requires the Web viewer core plugin: if it is disabled, the CLI error is returned with isError:true."
+        }
+      ]
+    },
+    {
+      "id": "dev",
+      "label": "Developer",
+      "count": 11,
+      "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS",
+      "tools": [
+        {
+          "name": "obsidian_dev_cdp",
+          "title": "Dev CDP Command",
+          "description": "SENSITIVE: runs an arbitrary Chrome DevTools Protocol command against the Obsidian app (developer tool, opt-in). It can read or change anything the app can reach, including running code and reading page content. Only call it when the user explicitly asks for a specific CDP method, and never to work around another tool. Use this when the user asks to call a CDP method such as Runtime.evaluate or Page.captureScreenshot.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_console",
+          "title": "Dev Console",
+          "description": "Show the console messages captured in the Obsidian app (developer tool, opt-in). Use this when the user asks to see console output, logs or warnings while debugging a plugin, a theme or a snippet. Pass clear to empty the console buffer.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_css",
+          "title": "Dev CSS Inspect",
+          "description": "Inspect the CSS rules applied to an element of the Obsidian app, with their source locations (developer tool, opt-in). Use this when the user asks which stylesheet, theme or snippet sets a style, or why an element looks the way it does.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_debug",
+          "title": "Dev Debugger",
+          "description": "Attach or detach the Chrome DevTools Protocol debugger of the Obsidian app (developer tool, opt-in). Use this when the user asks to attach or detach the debugger. Changes the state of the running app: detach it when the session is over.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_dom",
+          "title": "Dev DOM Query",
+          "description": "Query DOM elements of the Obsidian app with a CSS selector (developer tool, opt-in). Use this when the user asks to inspect the interface, find an element, read its HTML, text, attribute or computed CSS value. Returns the first match unless all is set.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_errors",
+          "title": "Dev Errors",
+          "description": "Show the JavaScript errors captured in the Obsidian app (developer tool, opt-in). Use this when the user asks what errors Obsidian or a plugin has thrown. Pass clear to empty the error buffer.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_mobile",
+          "title": "Dev Mobile Emulation",
+          "description": "Enable or disable the mobile emulation of the Obsidian app (developer tool, opt-in). Use this when the user asks to test a plugin, a theme or a snippet in the mobile layout. Changes the state of the running app: disable it when the session is over.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_screenshot",
+          "title": "Dev Screenshot",
+          "description": "SENSITIVE: takes a screenshot of the Obsidian app and writes the image file to disk (developer tool, opt-in). The image can show note content, and an existing file at the target path may be overwritten. Only call it when the user explicitly asks for a screenshot. Use this when the user asks to capture the Obsidian window.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_dev_startup",
+          "title": "Dev Start-up Time",
+          "description": "Show the start-up time breakdown of the Obsidian app (developer tool, opt-in). Use this when the user asks why Obsidian starts slowly or which plugin slows the start-up down.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_devtools",
+          "title": "Toggle Dev Tools",
+          "description": "Toggle the Electron developer tools window of the Obsidian app (developer tool, opt-in). Use this when the user asks to open or close the developer tools. It acts on the visible app window, and calling it again reverses it.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_reload_plugin",
+          "title": "Reload Plugin",
+          "description": "Reload a plugin in the running Obsidian app (developer tool, opt-in). Use this when the user is developing a plugin and wants to pick up a new build without restarting Obsidian. The plugin code runs again, and its in-memory state is lost.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "label": "App lifecycle",
+      "count": 4,
+      "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS",
+      "tools": [
+        {
+          "name": "obsidian_plugins_restrict",
+          "title": "Restricted Mode",
+          "description": "Check, enable or disable restricted mode, which turns the community plugins off (app lifecycle tool, opt-in). Omit enabled to only check the current mode. Only change it when the user explicitly asks: enabling it stops every community plugin in the running app, and disabling it lets community plugins run.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_reload_vault",
+          "title": "Reload Vault",
+          "description": "Reload the vault in the running Obsidian app (app lifecycle tool, opt-in). Only call it when the user explicitly asks to reload the vault or the app. The app window restarts its plugins and panes, so any in-memory plugin state is lost.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_restart_app",
+          "title": "Restart App",
+          "description": "Restart the whole Obsidian app (app lifecycle tool, opt-in). Only call it when the user explicitly asks to restart Obsidian, never to work around another tool. Every window closes and the app is unreachable until it is back, so the other Obsidian tools can fail in the meantime. To refresh only the vault, use obsidian_reload_vault.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
+        },
+        {
+          "name": "obsidian_sync_toggle",
+          "title": "Pause or Resume Sync",
+          "description": "Pause or resume Obsidian Sync (app lifecycle tool, opt-in; requires Obsidian Sync). Only call it when the user explicitly asks to pause or resume sync. While sync is paused this vault stops exchanging changes with the other devices: resume it when the user is done.",
+          "optIn": "OBSIDIAN_ENABLE_DEV_TOOLS"
         }
       ]
     }

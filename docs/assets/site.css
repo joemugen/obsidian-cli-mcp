@@ -418,6 +418,23 @@ ul.plain {
   font-size: 0.85em;
 }
 
+.badge {
+  display: inline-block;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.optin-note {
+  color: var(--muted);
+  margin-block: 0.5rem 1rem;
+}
+
 .tool-group {
   padding-block: 1.5rem 0;
   border-top: 0;
