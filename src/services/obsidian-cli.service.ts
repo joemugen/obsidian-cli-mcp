@@ -48,9 +48,9 @@ export class ObsidianCliService {
 
   private buildArgv(command: string, args: CliArgs): string[] {
     const vault = args['vault'] ?? this.defaultVault
-    const argv: string[] = [command]
-
-    if (vault) argv.push(`vault=${vault}`)
+    // The CLI reads vault=<name> only before the command. After it, the option is
+    // silently dropped and the command runs against whichever vault is active.
+    const argv: string[] = vault ? [`vault=${vault}`, command] : [command]
 
     for (const [key, value] of Object.entries(args)) {
       if (key === 'vault' || value === undefined || value === false) continue

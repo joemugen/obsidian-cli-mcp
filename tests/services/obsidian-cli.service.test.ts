@@ -86,13 +86,13 @@ describe('ObsidianCliService', () => {
       expect(mockSpawn).toHaveBeenCalledWith(BIN, ['read', 'path=notes/foo.md'], expect.any(Object))
     })
 
-    it('prepends vault arg when defaultVault is set', async () => {
+    it('puts the vault before the command when defaultVault is set, the CLI ignores it after', async () => {
       mockChild()
       const serviceWithVault = new ObsidianCliService(BIN, 'MyVault')
 
       await serviceWithVault.run('read', { file: 'note' })
 
-      expect(mockSpawn).toHaveBeenCalledWith(BIN, ['read', 'vault=MyVault', 'file=note'], expect.any(Object))
+      expect(mockSpawn).toHaveBeenCalledWith(BIN, ['vault=MyVault', 'read', 'file=note'], expect.any(Object))
     })
 
     it('overrides defaultVault when vault arg is provided', async () => {
@@ -101,7 +101,16 @@ describe('ObsidianCliService', () => {
 
       await serviceWithVault.run('read', { vault: 'OtherVault', file: 'note' })
 
-      expect(mockSpawn).toHaveBeenCalledWith(BIN, ['read', 'vault=OtherVault', 'file=note'], expect.any(Object))
+      expect(mockSpawn).toHaveBeenCalledWith(BIN, ['vault=OtherVault', 'read', 'file=note'], expect.any(Object))
+    })
+
+    it('puts the vault before a command that takes only the vault', async () => {
+      mockChild()
+      const serviceWithVault = new ObsidianCliService(BIN, 'MyVault')
+
+      await serviceWithVault.run('daily:path')
+
+      expect(mockSpawn).toHaveBeenCalledWith(BIN, ['vault=MyVault', 'daily:path'], expect.any(Object))
     })
 
     it('injects HOME, TMPDIR and USER into spawn env for Obsidian IPC to work', async () => {
