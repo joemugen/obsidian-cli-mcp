@@ -50,7 +50,7 @@ src/
 ├── services/
 │   └── obsidian-cli.service.ts # spawn() wrapper around the CLI binary
 └── tools/
-    ├── notes/        # 10 tools
+    ├── notes/        # 13 tools
     ├── vault/        # 9 tools
     ├── search/       # 2 tools
     ├── properties/   # 4 tools
@@ -64,10 +64,13 @@ src/
     ├── history/      # 4 tools
     ├── sync/         # 5 tools
     ├── bases/        # 4 tools
-    ├── workspace/    # 3 tools
+    ├── workspace/    # 7 tools
     ├── commands/     # 4 tools
     ├── themes/       # 5 tools
-    └── snippets/     # 4 tools
+    ├── snippets/     # 4 tools
+    ├── web/          # 1 tool  (Web viewer core plugin)
+    ├── publish/      # 6 tools (Publish core plugin)
+    └── core-plugin-command.ts  # shared runner for core-plugin commands
 ```
 
 Each domain directory contains one file per tool, following the pattern `{action}-{noun}.tool.ts`.
@@ -91,9 +94,13 @@ On macOS, `os.tmpdir()` returns `/tmp` when `TMPDIR` is unset — but Obsidian n
 
 Returns structured errors instead of throwing, so the LLM can recover and retry rather than crashing the tool call.
 
+### Core-plugin commands report errors on stdout
+
+When a command is unavailable (its core plugin is disabled), the CLI prints `Error: …` on stdout, and `cli.run` resolves whatever the exit code (it only rejects when the process cannot be spawned). Tools for core-plugin commands go through `runCorePluginCommand` (`src/tools/core-plugin-command.ts`), which turns that line into `isError: true`, and name the required plugin in their description.
+
 ### Tool descriptions drive discoverability
 
-With 55+ tools, MCP clients use lazy loading and semantic search to select tools. Vague descriptions cause the client to answer from general knowledge instead of calling the tool. Every tool description must include intent keywords and explicit usage guidance (e.g. _"Use this when the user asks…"_).
+With 90+ tools, MCP clients use lazy loading and semantic search to select tools. Vague descriptions cause the client to answer from general knowledge instead of calling the tool. Every tool description must include intent keywords and explicit usage guidance (e.g. _"Use this when the user asks…"_).
 
 ---
 
@@ -185,7 +192,7 @@ Add the import and the `register*Tool(server, cli)` call in `src/server.ts`, fol
 
 ### 4. Update `README.md`
 
-Add a row to the relevant domain table in the Tools section.
+Add a row to the relevant domain table in the Tools section, and update the tool count in the README intro and the per-folder counts in the Architecture block above.
 
 ---
 

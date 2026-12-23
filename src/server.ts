@@ -81,6 +81,18 @@ import { registerEnableSnippetTool } from './tools/snippets/enable-snippet.tool.
 import { registerDisableSnippetTool } from './tools/snippets/disable-snippet.tool.js'
 import { registerDiffTool } from './tools/notes/diff.tool.js'
 import { registerEvalTool } from './tools/notes/eval.tool.js'
+import { registerCreateUniqueNoteTool } from './tools/notes/create-unique-note.tool.js'
+import { registerListWorkspacesTool } from './tools/workspace/list-workspaces.tool.js'
+import { registerSaveWorkspaceTool } from './tools/workspace/save-workspace.tool.js'
+import { registerLoadWorkspaceTool } from './tools/workspace/load-workspace.tool.js'
+import { registerDeleteWorkspaceTool } from './tools/workspace/delete-workspace.tool.js'
+import { registerOpenWebTool } from './tools/web/open-web.tool.js'
+import { registerPublishAddTool } from './tools/publish/publish-add.tool.js'
+import { registerPublishListTool } from './tools/publish/publish-list.tool.js'
+import { registerPublishOpenTool } from './tools/publish/publish-open.tool.js'
+import { registerPublishRemoveTool } from './tools/publish/publish-remove.tool.js'
+import { registerPublishSiteTool } from './tools/publish/publish-site.tool.js'
+import { registerPublishStatusTool } from './tools/publish/publish-status.tool.js'
 
 export function createServer(): McpServer {
   const cli = new ObsidianCliService(
@@ -171,6 +183,18 @@ export function createServer(): McpServer {
   registerDisableSnippetTool(server, cli)
   registerDiffTool(server, cli)
   registerEvalTool(server, cli)
+  registerCreateUniqueNoteTool(server, cli)
+  registerListWorkspacesTool(server, cli)
+  registerSaveWorkspaceTool(server, cli)
+  registerLoadWorkspaceTool(server, cli)
+  registerDeleteWorkspaceTool(server, cli)
+  registerOpenWebTool(server, cli)
+  registerPublishAddTool(server, cli)
+  registerPublishListTool(server, cli)
+  registerPublishOpenTool(server, cli)
+  registerPublishRemoveTool(server, cli)
+  registerPublishSiteTool(server, cli)
+  registerPublishStatusTool(server, cli)
 
   return server
 }

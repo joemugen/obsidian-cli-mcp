@@ -1,6 +1,6 @@
 # obsidian-cli-mcp
 
-MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 81 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
+MCP server for the [Obsidian CLI](https://github.com/obsidianmd/obsidian-cli) — exposes 93 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
 
 ## Requirements
 
@@ -161,10 +161,14 @@ The server exposes a Streamable HTTP endpoint at `http://localhost:3000/mcp`.
 
 The Obsidian CLI converts literal `\n` and `\t` in `content` into a newline and a tab, which silently alters text such as `\theta` or `C:\new`. Pass `raw: true` to keep backslashes exactly as typed.
 
-Available on `obsidian_create_note`, `obsidian_append_note`, `obsidian_prepend_note`, `obsidian_create_base_item`, `obsidian_append_daily` and `obsidian_prepend_daily`.
+Available on `obsidian_create_note`, `obsidian_create_unique_note`, `obsidian_append_note`, `obsidian_prepend_note`, `obsidian_create_base_item`, `obsidian_append_daily` and `obsidian_prepend_daily`.
 
 - **Requires Obsidian CLI >= 1.16.** The flag is only sent when `raw` is set. CLI 1.15.1 accepts it without error but has no `raw` option, so backslashes are still converted there.
 - Optional, off by default: omitting it keeps the previous behaviour.
+
+## Tools that need a core plugin
+
+Some Obsidian commands only exist while their core plugin is enabled: Unique note creator (`obsidian_create_unique_note`), Workspaces, Web viewer and Publish. Each of these tools names its required plugin in its description. When the plugin is disabled the CLI answers `Error: Command "…" not found`, and the tool returns it with `isError: true`. Enable the plugin in Obsidian (Settings → Core plugins) to use the tool; this server never enables one for you.
 
 ---
 
@@ -176,6 +180,7 @@ Available on `obsidian_create_note`, `obsidian_append_note`, `obsidian_prepend_n
 |------|-------------|
 | `obsidian_read_note` | Read a note by name or path |
 | `obsidian_create_note` | Create a new note |
+| `obsidian_create_unique_note` | Create a unique (timestamp-named) note *(requires the Unique note creator core plugin)* |
 | `obsidian_delete_note` | Delete a note |
 | `obsidian_move_note` | Move a note to another folder |
 | `obsidian_rename_note` | Rename a note (updates all backlinks) |
@@ -303,6 +308,27 @@ Available on `obsidian_create_note`, `obsidian_append_note`, `obsidian_prepend_n
 | `obsidian_workspace` | Get the current workspace layout and open panes |
 | `obsidian_list_tabs` | List all currently open tabs |
 | `obsidian_daily_path` | Get the file path for today's daily note |
+| `obsidian_list_workspaces` | List saved workspaces *(requires the Workspaces core plugin)* |
+| `obsidian_save_workspace` | Save the current layout as a named workspace *(requires the Workspaces core plugin)* |
+| `obsidian_load_workspace` | Load a saved workspace *(requires the Workspaces core plugin)* |
+| `obsidian_delete_workspace` | Delete a saved workspace *(requires the Workspaces core plugin)* |
+
+### Web viewer *(requires the Web viewer core plugin)*
+
+| Tool | Description |
+|------|-------------|
+| `obsidian_open_web` | Open a URL in the Obsidian web viewer |
+
+### Publish *(requires the Publish core plugin)*
+
+| Tool | Description |
+|------|-------------|
+| `obsidian_publish_list` | List the notes on Obsidian Publish |
+| `obsidian_publish_status` | Show the publish status (pending changes) |
+| `obsidian_publish_site` | Show the Obsidian Publish site of the vault |
+| `obsidian_publish_add` | Add a note to Obsidian Publish (can make it public) |
+| `obsidian_publish_remove` | Remove a note from Obsidian Publish |
+| `obsidian_publish_open` | Open a note on its published site |
 
 ### Commands & Hotkeys
 
