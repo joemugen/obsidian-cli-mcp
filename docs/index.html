@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="color-scheme" content="light dark">
   <title>obsidian-cli-mcp — give your AI agent the real Obsidian</title>
   <meta name="description" content="An MCP server that drives the official Obsidian CLI, so your AI agent uses Obsidian's own engine (links, backlinks, properties, tags, tasks, Bases, File Recovery) instead of a reimplementation.">
@@ -128,30 +128,135 @@
 
       <section id="demos" aria-labelledby="demos-title">
         <h2 id="demos-title">What it looks like</h2>
-        <p class="lead">Three short demos are on their way. Until they are recorded, here is what each one will show.</p>
+        <p class="lead">Three short demos of real tool calls against a real Obsidian.</p>
+        <div class="callout"><p>These demos are scripted. The prompts were written in advance and are not typed by a model; the tool calls are sent to the real server, and the output you see is what Obsidian returned. They ran on a fictional vault inside an isolated container with no network access, never on a personal vault. Each one has a text transcript.</p></div>
 
         <div class="demo-grid">
           <article class="demo" aria-labelledby="demo-1">
             <h3 id="demo-1">Find orphans and broken links</h3>
-            <div class="demo-slot"><div><span class="badge">Demo coming soon</span></div></div>
-            <p class="prompt">Example prompt: “Which notes have no incoming links, and which wikilinks are broken?”</p>
+            <video controls preload="none" poster="assets/demos/orphans-poster.png" width="1280" height="400" aria-label="Video: an agent lists the notes with no incoming links, then the unresolved wikilinks.">
+              <source src="assets/demos/orphans.mp4" type="video/mp4">
+              This browser cannot play the video. The text transcript below has the same content.
+            </video>
+            <p class="prompt">Prompt: “Which notes have no incoming links, and which wikilinks are broken?”</p>
             <p class="uses">Tools: <code>obsidian_list_orphans</code>, <code>obsidian_list_unresolved</code></p>
+            <details class="transcript">
+              <summary>Text transcript</summary>
+              <pre>you › Which notes have no incoming links, and which wikilinks are broken?
+tool › obsidian_list_orphans {}
+  │ Bee Notes.md
+  │ Old Shopping List.md
+  │ Rain Barrel Idea.md
+tool › obsidian_list_unresolved {}
+  │ Frost Dates
+  │ Worm Bins</pre>
+            </details>
           </article>
-
           <article class="demo" aria-labelledby="demo-2">
             <h3 id="demo-2">Let it write, then undo it</h3>
-            <div class="demo-slot"><div><span class="badge">Demo coming soon</span></div></div>
-            <p class="prompt">Example prompt: “Add a summary to my project note.” Then: “Undo that.”</p>
-            <p class="uses">Tools: <code>obsidian_append_note</code>, <code>obsidian_history_list</code>, <code>obsidian_history_restore</code></p>
-            <p class="needs">Needs the File Recovery plugin.</p>
-          </article>
+            <video controls preload="none" poster="assets/demos/undo-poster.png" width="1280" height="704" aria-label="Video: an agent appends a summary to a note, then restores the previous version from File Recovery.">
+              <source src="assets/demos/undo.mp4" type="video/mp4">
+              This browser cannot play the video. The text transcript below has the same content.
+            </video>
+            <p class="prompt">Prompts: “Add a short summary to my Spring Planning note.” Then: “Actually, undo that.”</p>
+            <p class="uses">Tools: <code>obsidian_append_note</code>, <code>obsidian_read_note</code>, <code>obsidian_history_list</code>, <code>obsidian_history_read</code>, <code>obsidian_history_restore</code></p>
+            <p class="needs">Needs the File Recovery plugin. Restoring goes back to the latest snapshot, which Obsidian takes about every five minutes, so edits made since then are not covered.</p>
+            <details class="transcript">
+              <summary>Text transcript</summary>
+              <pre>you › Add a short summary to my Spring Planning note.
+tool › obsidian_append_note {"path":"Spring Planning.md","content":"\n## Summary\nOrder seeds, check frost dates, build two raised beds."}
+  │ Appended to: Spring Planning.md
+tool › obsidian_read_note {"path":"Spring Planning.md"}
+  │ ---
+  │ type: plan
+  │ status: draft
+  │ tags: [garden, plan]
+  │ ---
+  │ # Spring Planning
+  │
+  │ Goals for the season:
+  │
+  │ - Order seeds from the [[Seed Catalog]].
+  │ - Check the last [[Frost Dates]] before planting out.
+  │ - Build two new raised beds.
+  │
+  │ - Ask the neighbour about spare seedlings.
+  │
+  │ ## Summary
+  │ Order seeds, check frost dates, build two raised beds.
 
+you › Actually, undo that.
+tool › obsidian_history_list {}
+  │ Spring Planning.md
+tool › obsidian_history_read {"path":"Spring Planning.md","version":1}
+  │ Spring Planning.md (version 1, 2026-12-23 11:32)
+  │ ---
+  │ ---
+  │ type: plan
+  │ status: draft
+  │ tags: [garden, plan]
+  │ ---
+  │ # Spring Planning
+  │
+  │ Goals for the season:
+  │
+  │ - Order seeds from the [[Seed Catalog]].
+  │ - Check the last [[Frost Dates]] before planting out.
+  │ - Build two new raised beds.
+  │
+  │ - Ask the neighbour about spare seedlings.
+tool › obsidian_history_restore {"path":"Spring Planning.md","version":1}
+  │ Restored: Spring Planning.md to version 1 (2026-12-23 11:32)
+tool › obsidian_read_note {"path":"Spring Planning.md"}
+  │ ---
+  │ type: plan
+  │ status: draft
+  │ tags: [garden, plan]
+  │ ---
+  │ # Spring Planning
+  │
+  │ Goals for the season:
+  │
+  │ - Order seeds from the [[Seed Catalog]].
+  │ - Check the last [[Frost Dates]] before planting out.
+  │ - Build two new raised beds.
+  │
+  │ - Ask the neighbour about spare seedlings.</pre>
+            </details>
+          </article>
           <article class="demo" aria-labelledby="demo-3">
             <h3 id="demo-3">Query a Base</h3>
-            <div class="demo-slot"><div><span class="badge">Demo coming soon</span></div></div>
-            <p class="prompt">Example prompt: “Show me what is in my Reading List base.”</p>
+            <video controls preload="none" poster="assets/demos/base-poster.png" width="1280" height="592" aria-label="Video: an agent lists the Bases of a vault, lists the views of one, then queries a view.">
+              <source src="assets/demos/base.mp4" type="video/mp4">
+              This browser cannot play the video. The text transcript below has the same content.
+            </video>
+            <p class="prompt">Prompt: “Show me what I am currently reading in my Reading List base.”</p>
             <p class="uses">Tools: <code>obsidian_list_bases</code>, <code>obsidian_list_base_views</code>, <code>obsidian_query_base</code></p>
             <p class="needs">Needs the Obsidian Bases plugin.</p>
+            <details class="transcript">
+              <summary>Text transcript</summary>
+              <pre>you › Show me what I am currently reading in my Reading List base.
+tool › obsidian_list_bases {}
+  │ Reading List.base
+tool › obsidian_list_base_views {"path":"Reading List.base"}
+  │ All books	table
+  │ Currently reading	table
+tool › obsidian_query_base {"path":"Reading List.base","view":"Currently reading","format":"json"}
+  │ [
+  │   {
+  │     "path": "Books/Salt and Signal.md",
+  │     "file name": "Salt and Signal",
+  │     "author": "Tomas Verhagen",
+  │     "rating": "5"
+  │   },
+  │   {
+  │     "path": "Books/The Quiet Orchard.md",
+  │     "file name": "The Quiet Orchard",
+  │     "author": "Mira Delacourt",
+  │     "rating": "4"
+  │   }
+  │ ]</pre>
+            </details>
           </article>
         </div>
       </section>

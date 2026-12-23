@@ -158,9 +158,57 @@ describe('landing page: content guardrails', () => {
     expect(page).not.toMatch(/doctor|toolsets?\b|note_context|obsidian_undo/i)
   })
 
-  it('has no fabricated demo: each demo slot is a "coming soon" placeholder', () => {
-    expect(page.match(/Demo coming soon/g)).toHaveLength(3)
-    expect(page).not.toMatch(/<img|<video|<picture|<canvas/i)
+  describe('demos', () => {
+    const articles = [...page.matchAll(/<article class="demo"[\s\S]*?<\/article>/g)].map((m) => m[0])
+
+    it('shows three demos, each a self-hosted video with a poster and no autoplay', () => {
+      expect(articles).toHaveLength(3)
+      for (const article of articles) {
+        const video = article.match(/<video\s[^>]*>/)?.[0] ?? ''
+
+        expect(video).toContain(' controls')
+        expect(video).toContain('preload="none"')
+        expect(video).toMatch(/\sposter="assets\/demos\/[\w-]+\.png"/)
+        expect(video).not.toMatch(/autoplay|\sloop|\ssrc=/)
+        expect(article).toMatch(/<source src="assets\/demos\/[\w-]+\.mp4" type="video\/mp4">/)
+      }
+    })
+
+    it('ships every video and poster it references, and nothing is a placeholder any more', () => {
+      const files = [
+        ...attributeValues(page, 'poster'),
+        ...[...page.matchAll(/<source src="([^"]+)"/g)].map((m) => m[1]),
+      ]
+
+      expect(files).toHaveLength(6)
+      expect(files.filter((file) => !existsSync(join(docs, file)))).toEqual([])
+      expect(page).not.toMatch(/coming soon|on their way/i)
+    })
+
+    it('gives each video a text transcript that contains the tools it lists', () => {
+      for (const article of articles) {
+        const transcript = article.match(/<details class="transcript">[\s\S]*?<pre>([\s\S]*?)<\/pre>/)?.[1] ?? ''
+        const listed = [...(article.match(/<p class="uses">[\s\S]*?<\/p>/)?.[0] ?? '').matchAll(/<code>(obsidian_\w+)<\/code>/g)].map((m) => m[1])
+
+        expect(listed.length).toBeGreaterThan(0)
+        for (const tool of listed) expect(transcript).toContain(`tool › ${tool}`)
+      }
+    })
+
+    it('discloses that the demos are scripted, on a fictional vault, in an isolated container', () => {
+      expect(page).toMatch(/scripted/i)
+      expect(page).toMatch(/not typed by a model|no model/i)
+      expect(page).toMatch(/fictional vault/i)
+      expect(page).toMatch(/isolated container/i)
+    })
+
+    it('lets the content security policy load media from this site only', () => {
+      expect(page).toMatch(/Content-Security-Policy" content="[^"]*media-src 'self'/)
+    })
+
+    it('keeps the demos about what exists today', () => {
+      expect(page).not.toMatch(/<img|<picture|<canvas/i)
+    })
   })
 
   it('tells the truth about the HTTP transport', () => {
