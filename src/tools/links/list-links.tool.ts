@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { ObsidianCliService } from '../../services/obsidian-cli.service.js'
 
-type ListLinksParams = { file: string | undefined; path: string | undefined; vault: string | undefined }
+type ListLinksParams = { file: string | undefined; path: string | undefined; total?: boolean; vault: string | undefined }
 
 export async function listLinksHandler(params: ListLinksParams, cli: ObsidianCliService) {
   try {
@@ -22,6 +22,7 @@ export function registerListLinksTool(server: McpServer, cli: ObsidianCliService
       inputSchema: {
         file: z.string().optional().describe('Note name (fuzzy match)'),
         path: z.string().optional().describe('Exact file path'),
+        total: z.boolean().optional().describe('Return only the number of links'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },

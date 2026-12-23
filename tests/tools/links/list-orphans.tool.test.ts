@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { listOrphansHandler, registerListOrphansTool } from '../../../src/tools/links/list-orphans.tool.js'
+import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
 
 const makeCli = () => ({ run: vi.fn() }) as unknown as ObsidianCliService
 
@@ -27,5 +28,11 @@ describe('registerListOrphansTool', () => {
     const server = { registerTool: vi.fn() }
     registerListOrphansTool(server as never, makeCli())
     expect(server.registerTool).toHaveBeenCalledWith('obsidian_list_orphans', expect.objectContaining({ title: 'List Orphans' }), expect.any(Function))
+  })
+
+  it('forwards the output options to the CLI', async () => {
+    const cli = await callRegisteredTool(registerListOrphansTool, { total: true, all: true })
+
+    expect(cli.run).toHaveBeenCalledWith('orphans', expect.objectContaining({ total: true, all: true }))
   })
 })

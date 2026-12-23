@@ -6,6 +6,9 @@ type SearchNotesParams = {
   query: string
   path: string | undefined
   limit: string | undefined
+  total?: boolean
+  case?: boolean
+  format?: 'text' | 'json'
   vault: string | undefined
 }
 
@@ -28,6 +31,9 @@ export function registerSearchNotesTool(server: McpServer, cli: ObsidianCliServi
         query: z.string().describe('Search query (required)'),
         path: z.string().optional().describe('Limit search to this folder'),
         limit: z.string().optional().describe('Maximum number of results'),
+        total: z.boolean().optional().describe('Return only the number of matches'),
+        case: z.boolean().optional().describe('Case-sensitive search'),
+        format: z.enum(['text', 'json']).optional().describe('Output format (default: text)'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },

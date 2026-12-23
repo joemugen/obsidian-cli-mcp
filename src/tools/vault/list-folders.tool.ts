@@ -4,6 +4,7 @@ import type { ObsidianCliService } from '../../services/obsidian-cli.service.js'
 
 type ListFoldersParams = {
   folder: string | undefined
+  total?: boolean
   vault: string | undefined
 }
 
@@ -24,6 +25,7 @@ export function registerListFoldersTool(server: McpServer, cli: ObsidianCliServi
       description: 'List folders in the vault, optionally filtered by parent folder',
       inputSchema: {
         folder: z.string().optional().describe('Filter by parent folder path'),
+        total: z.boolean().optional().describe('Return only the number of folders'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },

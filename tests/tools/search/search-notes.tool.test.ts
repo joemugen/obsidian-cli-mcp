@@ -1,6 +1,8 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
+import { ZodError } from 'zod'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { searchNotesHandler, registerSearchNotesTool } from '../../../src/tools/search/search-notes.tool.js'
+import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
 
 const makeCli = () => ({ run: vi.fn() }) as unknown as ObsidianCliService
 
@@ -39,5 +41,15 @@ describe('registerSearchNotesTool', () => {
     const server = { registerTool: vi.fn() }
     registerSearchNotesTool(server as never, makeCli())
     expect(server.registerTool).toHaveBeenCalledWith('obsidian_search', expect.objectContaining({ title: 'Search Notes' }), expect.any(Function))
+  })
+
+  it('forwards the output options to the CLI', async () => {
+    const cli = await callRegisteredTool(registerSearchNotesTool, { query: 'TDD', total: true, case: true, format: 'json' })
+
+    expect(cli.run).toHaveBeenCalledWith('search', expect.objectContaining({ query: 'TDD', total: true, case: true, format: 'json' }))
+  })
+
+  it('rejects a format value the CLI does not accept', async () => {
+    await expect(callRegisteredTool(registerSearchNotesTool, { query: 'TDD', total: true, case: true, format: 'xml' })).rejects.toThrow(ZodError)
   })
 })
