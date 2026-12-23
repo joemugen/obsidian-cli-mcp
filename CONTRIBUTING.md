@@ -33,6 +33,8 @@ npm run lint          # ESLint
 npm run format        # Prettier
 ```
 
+> **Tool catalog:** if you change a tool's name, title or description, or register a tool, run `node scripts/gen-catalog.mjs` and commit `docs/tools.json` and `docs/index.html`. `npm test` fails until you do.
+
 > **Requirement:** Obsidian must be running locally for end-to-end manual tests.
 > If `obsidian` is not in your `PATH`, point `OBSIDIAN_BIN` to the registered CLI — see [README](./README.md#configuration).
 
