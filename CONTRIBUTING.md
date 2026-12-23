@@ -34,7 +34,7 @@ npm run format        # Prettier
 ```
 
 > **Requirement:** Obsidian must be running locally for end-to-end manual tests.
-> Point `OBSIDIAN_BIN` to the Homebrew binary — see [README](./README.md#configuration).
+> If `obsidian` is not in your `PATH`, point `OBSIDIAN_BIN` to the registered CLI — see [README](./README.md#configuration).
 
 ---
 
