@@ -1,6 +1,6 @@
 # obsidian-cli-mcp
 
-MCP server for the [Obsidian CLI](https://obsidian.md/help/cli) — exposes 93 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client, plus 11 [opt-in developer tools](#opt-in-developer-tools).
+MCP server for the [Obsidian CLI](https://obsidian.md/help/cli) — exposes 100 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client, plus 15 [opt-in developer and app lifecycle tools](#opt-in-developer-tools).
 
 ## Requirements
 
@@ -37,7 +37,7 @@ npm install -g @joemugen/obsidian-cli-mcp
 | `OBSIDIAN_VAULT` | Default vault name | active vault |
 | `MCP_TRANSPORT` | `stdio` or `http` | `stdio` |
 | `MCP_PORT` | HTTP port (when `MCP_TRANSPORT=http`) | `3000` |
-| `OBSIDIAN_ENABLE_DEV_TOOLS` | Set to `1` to register the [developer tools](#opt-in-developer-tools) | unset (tools absent) |
+| `OBSIDIAN_ENABLE_DEV_TOOLS` | Set to `1` to register the [developer tools](#opt-in-developer-tools) and the [app lifecycle tools](#app-lifecycle-tools-same-opt-in) | unset (tools absent) |
 
 > **Tip:** apps started from the Dock, Finder or a desktop launcher (Claude Desktop, for example) do not always see your shell `PATH`. Set `OBSIDIAN_BIN` to the absolute path of the registered CLI: `/usr/local/bin/obsidian` on macOS, `~/.local/bin/obsidian` on Linux (expanded to a full path, e.g. `/home/you/.local/bin/obsidian`). The examples below use the macOS path.
 
@@ -195,6 +195,19 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 - Boolean options (`clear`, `total`, `text`, …) are sent to the CLI as bare flags, and `obsidian_dev_debug` / `obsidian_dev_mobile` send a bare `on` or `off`.
 - Parameters were checked against Obsidian CLI 1.16.2.
 
+### App lifecycle tools (same opt-in)
+
+Four more CLI commands do not act on your notes but on the running app or its sync: `sync` (pause/resume), `plugins:restrict`, `reload` and `restart`. They are disruptive, so they follow the same rule as the developer tools: absent by default, registered only when `OBSIDIAN_ENABLE_DEV_TOOLS=1`. There is no second variable.
+
+| Tool | CLI command | Why it is opt-in |
+|------|-------------|------------------|
+| `obsidian_sync_toggle` | `sync` + bare `on` / `off` | A paused sync leaves the vault out of step with the other devices until it is resumed |
+| `obsidian_plugins_restrict` | `plugins:restrict` + bare `on` / `off`, no flag = check | Enabling restricted mode stops every community plugin; the check alone is harmless |
+| `obsidian_reload_vault` | `reload` | The app restarts its plugins and panes, in-memory plugin state is lost |
+| `obsidian_restart_app` | `restart` | Every window closes and the app is unreachable until it is back |
+
+Their descriptions ask the model to call them only on an explicit request. The non-disruptive UI commands (`open`, `random`, `daily`, `search:open`, `tab:open`, `history:open`, `sync:open`, and the `open` / `newtab` / `paneType` options of `create`, `base:create`, `daily:append` and `daily:prepend`) are normal tools: they only change what is displayed.
+
 ---
 
 ## Tools
@@ -204,7 +217,7 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 | Tool | Description |
 |------|-------------|
 | `obsidian_read_note` | Read a note by name or path |
-| `obsidian_create_note` | Create a new note |
+| `obsidian_create_note` | Create a new note (optionally open it in the app, in a new tab) |
 | `obsidian_create_unique_note` | Create a unique (timestamp-named) note *(requires the Unique note creator core plugin)* |
 | `obsidian_delete_note` | Delete a note |
 | `obsidian_move_note` | Move a note to another folder |
@@ -237,6 +250,7 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 |------|-------------|
 | `obsidian_search` | Full-text search across all notes |
 | `obsidian_search_context` | Search with surrounding context |
+| `obsidian_open_search` | Open the search view in the app, optionally with a query |
 
 ### Frontmatter
 
@@ -269,8 +283,8 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 | Tool | Description |
 |------|-------------|
 | `obsidian_read_daily` | Read today's daily note |
-| `obsidian_append_daily` | Append content to today's daily note (optionally under a heading) |
-| `obsidian_prepend_daily` | Prepend content to today's daily note (optionally under a heading) |
+| `obsidian_append_daily` | Append content to today's daily note (optionally under a heading, optionally open it in a tab, split or window) |
+| `obsidian_prepend_daily` | Prepend content to today's daily note (optionally under a heading, optionally open it in a tab, split or window) |
 
 ### Tasks
 
@@ -315,6 +329,7 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 | `obsidian_history_versions` | List the versions of a note |
 | `obsidian_history_read` | Read a specific version of a note |
 | `obsidian_history_restore` | Restore a note to a previous version |
+| `obsidian_history_open` | Open the File Recovery view of a note in the app |
 
 ### Sync *(requires Obsidian Sync)*
 
@@ -325,6 +340,7 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 | `obsidian_sync_read` | Read a specific sync version |
 | `obsidian_sync_restore` | Restore a file to a sync version |
 | `obsidian_sync_deleted` | List files deleted from sync history |
+| `obsidian_sync_open` | Open the sync version history of a note in the app |
 
 ### Workspace
 
@@ -333,6 +349,10 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 | `obsidian_workspace` | Get the current workspace layout and open panes |
 | `obsidian_list_tabs` | List all currently open tabs |
 | `obsidian_daily_path` | Get the file path for today's daily note |
+| `obsidian_open_file` | Open a file in the app, optionally in a new tab |
+| `obsidian_open_random` | Open a random note in the app, from the vault or a folder *(see the note below)* |
+| `obsidian_open_daily` | Open today's daily note in the app, in a tab, split or window |
+| `obsidian_open_tab` | Open a new tab, optionally in a tab group, with a file or a view type |
 | `obsidian_list_workspaces` | List saved workspaces *(requires the Workspaces core plugin)* |
 | `obsidian_save_workspace` | Save the current layout as a named workspace *(requires the Workspaces core plugin)* |
 | `obsidian_load_workspace` | Load a saved workspace *(requires the Workspaces core plugin)* |
@@ -383,6 +403,8 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 | `obsidian_enable_snippet` | Enable a CSS snippet |
 | `obsidian_disable_snippet` | Disable a CSS snippet |
 
+The `open_*` tools change what the user sees in the app; the matching read tools return the same data as text. `obsidian_open_random` sends the CLI `random` command with `folder` and `newtab`, as listed in the issue for CLI 1.16.2: that command is not listed by `obsidian help` of the CLI used to check this release (1.16.2, with the same absence for the existing `random:read`), so its options were not verified against a live CLI.
+
 ### Bases *(requires Obsidian Bases plugin)*
 
 | Tool | Description |
@@ -390,7 +412,7 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 | `obsidian_list_bases` | List all Base files |
 | `obsidian_query_base` | Query items from a Base |
 | `obsidian_list_base_views` | List views in a Base |
-| `obsidian_create_base_item` | Create an item in a Base |
+| `obsidian_create_base_item` | Create an item in a Base (optionally open it in the app, in a new tab) |
 
 ### Developer *(opt-in: `OBSIDIAN_ENABLE_DEV_TOOLS=1`)*
 
@@ -407,6 +429,15 @@ The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are
 | `obsidian_reload_plugin` | Reload a plugin (for plugin developers) |
 | `obsidian_dev_cdp` | **Sensitive:** run an arbitrary Chrome DevTools Protocol command |
 | `obsidian_dev_screenshot` | **Sensitive:** take a screenshot and write it to disk |
+
+### App lifecycle *(opt-in: `OBSIDIAN_ENABLE_DEV_TOOLS=1`)*
+
+| Tool | Description |
+|------|-------------|
+| `obsidian_sync_toggle` | Pause or resume Obsidian Sync *(requires Obsidian Sync)* |
+| `obsidian_plugins_restrict` | Check, enable or disable restricted mode (community plugins off) |
+| `obsidian_reload_vault` | Reload the vault in the running app |
+| `obsidian_restart_app` | Restart the whole app |
 
 ---
 

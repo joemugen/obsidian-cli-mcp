@@ -53,7 +53,7 @@ src/
 └── tools/
     ├── notes/        # 13 tools
     ├── vault/        # 9 tools
-    ├── search/       # 2 tools
+    ├── search/       # 3 tools
     ├── properties/   # 4 tools
     ├── tags/         # 2 tools
     ├── links/        # 5 tools
@@ -62,17 +62,19 @@ src/
     ├── templates/    # 3 tools
     ├── bookmarks/    # 2 tools
     ├── plugins/      # 7 tools
-    ├── history/      # 4 tools
-    ├── sync/         # 5 tools
+    ├── history/      # 5 tools
+    ├── sync/         # 6 tools
     ├── bases/        # 4 tools
-    ├── workspace/    # 7 tools
+    ├── workspace/    # 11 tools
     ├── commands/     # 4 tools
     ├── themes/       # 5 tools
     ├── snippets/     # 4 tools
     ├── web/          # 1 tool  (Web viewer core plugin)
     ├── publish/      # 6 tools (Publish core plugin)
     ├── dev/          # 11 tools (opt-in: OBSIDIAN_ENABLE_DEV_TOOLS=1)
-    └── core-plugin-command.ts  # shared runner for core-plugin commands
+    ├── lifecycle/    # 4 tools (opt-in: OBSIDIAN_ENABLE_DEV_TOOLS=1)
+    ├── core-plugin-command.ts  # shared runner for core-plugin commands
+    └── on-off-flag.ts          # bare on/off flag for toggle commands
 ```
 
 Each domain directory contains one file per tool, following the pattern `{action}-{noun}.tool.ts`.
@@ -199,10 +201,11 @@ Tools that act on the running app rather than on notes are not registered by def
 ```typescript
 const OPT_IN_TOOL_GROUPS: readonly OptInToolGroup[] = [
   { envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerDevTools },
+  { envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerLifecycleTools },
 ]
 ```
 
-To add a group: create `src/tools/<group>/register-<group>-tools.ts` calling each `register*Tool`, add one entry to that list, and document the variable in the README. The group is registered only when its variable is exactly `1`. `createServer(env)` takes the environment as a parameter so tests can check both cases (see `tests/server.test.ts`). In an opt-in group, start the description of any tool that runs arbitrary code or writes outside the vault with `SENSITIVE:`.
+To add a group: create `src/tools/<group>/register-<group>-tools.ts` calling each `register*Tool`, add one entry to that list, and document the variable in the README. The group is registered only when its variable is exactly `1`. Two groups may share a variable: the developer tools and the app lifecycle tools (`sync` on/off, `plugins:restrict`, `reload`, `restart`) are both enabled by `OBSIDIAN_ENABLE_DEV_TOOLS`. `createServer(env)` takes the environment as a parameter so tests can check both cases (see `tests/server.test.ts`). In an opt-in group, start the description of any tool that runs arbitrary code or writes outside the vault with `SENSITIVE:`.
 
 ### 4. Update `README.md`
 
