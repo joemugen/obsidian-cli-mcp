@@ -24,8 +24,8 @@ export function registerDevCdpTool(server: McpServer, cli: ObsidianCliService): 
         'Only call it when the user explicitly asks for a specific CDP method, and never to work around another tool. ' +
         'Use this when the user asks to call a CDP method such as Runtime.evaluate or Page.captureScreenshot.',
       inputSchema: {
-        method: z.string().describe('CDP method to call, e.g. Runtime.evaluate (required)'),
-        params: z.string().optional().describe('Method parameters as a JSON string'),
+        method: z.string().trim().min(1).describe('CDP method to call, e.g. Runtime.evaluate (required)'),
+        params: z.string().trim().min(1).optional().describe('Method parameters as a JSON string'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },

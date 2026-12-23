@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { devCssHandler, registerDevCssTool } from '../../../src/tools/dev/dev-css.tool.js'
+import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
 
 const makeCli = () => ({ run: vi.fn() }) as unknown as ObsidianCliService
 
@@ -57,5 +58,9 @@ describe('registerDevCssTool', () => {
     const server = { registerTool: vi.fn() }
     registerDevCssTool(server as never, makeCli())
     expect(server.registerTool).toHaveBeenCalledWith('obsidian_dev_css', expect.objectContaining({ title: 'Dev CSS Inspect' }), expect.any(Function))
+  })
+
+  it.each(['', '   '])('rejects an empty or blank selector (%j)', async (value) => {
+    await expect(callRegisteredTool(registerDevCssTool, { selector: value })).rejects.toThrow()
   })
 })

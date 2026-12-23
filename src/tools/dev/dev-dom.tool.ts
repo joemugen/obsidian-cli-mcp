@@ -28,7 +28,7 @@ export function registerDevDomTool(server: McpServer, cli: ObsidianCliService): 
         'Use this when the user asks to inspect the interface, find an element, read its HTML, text, attribute or computed CSS value. ' +
         'Returns the first match unless all is set.',
       inputSchema: {
-        selector: z.string().describe('CSS selector (required)'),
+        selector: z.string().trim().min(1).describe('CSS selector (required)'),
         total: z.boolean().optional().describe('Return the element count only'),
         text: z.boolean().optional().describe('Return the text content'),
         inner: z.boolean().optional().describe('Return innerHTML instead of outerHTML'),

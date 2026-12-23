@@ -22,7 +22,7 @@ export function registerReloadPluginTool(server: McpServer, cli: ObsidianCliServ
         'Use this when the user is developing a plugin and wants to pick up a new build without restarting Obsidian. ' +
         'The plugin code runs again, and its in-memory state is lost.',
       inputSchema: {
-        id: z.string().describe('Plugin ID (required)'),
+        id: z.string().trim().min(1).describe('Plugin ID (required)'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
     },

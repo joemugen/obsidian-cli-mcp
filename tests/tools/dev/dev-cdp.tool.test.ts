@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { devCdpHandler, registerDevCdpTool } from '../../../src/tools/dev/dev-cdp.tool.js'
+import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
 
 const makeCli = () => ({ run: vi.fn() }) as unknown as ObsidianCliService
 
@@ -63,5 +64,13 @@ describe('registerDevCdpTool', () => {
     const server = { registerTool: vi.fn() }
     registerDevCdpTool(server as never, makeCli())
     expect(server.registerTool.mock.calls[0][1].description).toMatch(/^SENSITIVE:.*arbitrary/)
+  })
+
+  it.each(['', '   '])('rejects an empty or blank method (%j)', async (value) => {
+    await expect(callRegisteredTool(registerDevCdpTool, { method: value })).rejects.toThrow()
+  })
+
+  it.each(['', '   '])('rejects an empty or blank params (%j)', async (value) => {
+    await expect(callRegisteredTool(registerDevCdpTool, { method: 'Runtime.evaluate', params: value })).rejects.toThrow()
   })
 })

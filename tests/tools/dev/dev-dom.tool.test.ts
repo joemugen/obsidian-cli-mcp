@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { devDomHandler, registerDevDomTool } from '../../../src/tools/dev/dev-dom.tool.js'
+import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
 
 const makeCli = () => ({ run: vi.fn() }) as unknown as ObsidianCliService
 
@@ -75,5 +76,9 @@ describe('registerDevDomTool', () => {
     const server = { registerTool: vi.fn() }
     registerDevDomTool(server as never, makeCli())
     expect(server.registerTool).toHaveBeenCalledWith('obsidian_dev_dom', expect.objectContaining({ title: 'Dev DOM Query' }), expect.any(Function))
+  })
+
+  it.each(['', '   '])('rejects an empty or blank selector (%j)', async (value) => {
+    await expect(callRegisteredTool(registerDevDomTool, { selector: value })).rejects.toThrow()
   })
 })
