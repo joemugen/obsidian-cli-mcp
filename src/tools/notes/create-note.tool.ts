@@ -9,6 +9,7 @@ type CreateNoteParams = {
   template: string | undefined
   overwrite: boolean | undefined
   vault: string | undefined
+  raw: boolean | undefined
 }
 
 export async function createNoteHandler(params: CreateNoteParams, cli: ObsidianCliService) {
@@ -33,6 +34,7 @@ export function registerCreateNoteTool(server: McpServer, cli: ObsidianCliServic
         template: z.string().optional().describe('Template name to use'),
         overwrite: z.boolean().optional().describe('Overwrite if file already exists'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
+        raw: z.boolean().optional().describe('Keep backslashes as typed: literal \\n and \\t are NOT converted to newline/tab. Requires Obsidian CLI >= 1.16.'),
       },
     },
     (params) => createNoteHandler(params, cli),

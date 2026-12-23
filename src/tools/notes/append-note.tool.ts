@@ -8,6 +8,7 @@ type AppendNoteParams = {
   content: string
   inline: boolean | undefined
   vault: string | undefined
+  raw: boolean | undefined
 }
 
 export async function appendNoteHandler(params: AppendNoteParams, cli: ObsidianCliService) {
@@ -31,6 +32,7 @@ export function registerAppendNoteTool(server: McpServer, cli: ObsidianCliServic
         content: z.string().describe('Content to append (required)'),
         inline: z.boolean().optional().describe('Append without leading newline'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
+        raw: z.boolean().optional().describe('Keep backslashes as typed: literal \\n and \\t are NOT converted to newline/tab. Requires Obsidian CLI >= 1.16.'),
       },
     },
     (params) => appendNoteHandler(params, cli),
