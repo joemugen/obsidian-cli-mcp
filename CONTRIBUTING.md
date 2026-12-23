@@ -317,15 +317,22 @@ The `release` workflow detects the `-` in the tag and will:
 1. Publish to npm with tag `next` (installable via `npx @joemugen/obsidian-cli-mcp@next`)
 2. Create a GitHub Release marked as **pre-release**
 
-### Required GitHub secret
+### npm trusted publishing
 
-Before the first publish, add your npm token in the repository settings:
+The release job publishes without any npm token: npm checks that the request comes from this
+repository's `release.yml` (OpenID Connect, hence `id-token: write`). Configure it once on
+npmjs.com, in `Packages → @joemugen/obsidian-cli-mcp → Settings → Trusted publishing → GitHub Actions`:
 
-`Settings → Secrets and variables → Actions → New repository secret`
+| Field | Value |
+|-------|-------|
+| Organization or user | `joemugen` |
+| Repository | `obsidian-cli-mcp` |
+| Workflow filename | `release.yml` |
+| Environment name | *(empty)* |
 
-| Name | Value |
-|------|-------|
-| `NPM_TOKEN` | Your npm access token (`npm token create`) |
+npm does not check the configuration when it is saved: a mistake only shows at the first publish.
+Publishing needs npm >= 11.5.1, which the workflow installs, and `repository.url` in `package.json`
+must match the GitHub repository.
 
 ### CI/CD overview
 

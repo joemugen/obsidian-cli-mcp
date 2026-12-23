@@ -52,10 +52,11 @@ jobs:
             echo "npm_tag=latest" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Update npm (trusted publishing needs npm >= 11.5.1)
+        run: npm install -g npm@^11.5.1
+
       - name: Publish to npm
         run: npm publish --provenance --tag ${{ steps.version.outputs.npm_tag }} --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Create GitHub Release
         env:
