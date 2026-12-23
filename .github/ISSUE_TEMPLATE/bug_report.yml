@@ -72,6 +72,23 @@ body:
       required: true
 
   - type: input
+    id: tool_called
+    attributes:
+      label: Tool called
+      description: The MCP tool that failed, with the arguments you passed (redact anything private).
+      placeholder: 'e.g. obsidian_read_note {"path": "Inbox/todo.md"}'
+    validations:
+      required: true
+
+  - type: input
+    id: obsidian_version
+    attributes:
+      label: Obsidian version
+      description: Output of `obsidian version`.
+    validations:
+      required: true
+
+  - type: input
     id: node_version
     attributes:
       label: Node.js version
@@ -83,7 +100,7 @@ body:
     id: package_version
     attributes:
       label: obsidian-cli-mcp version
-      placeholder: "e.g. 0.1.0"
+      placeholder: "e.g. 1.0.0-beta.1"
     validations:
       required: true
 
