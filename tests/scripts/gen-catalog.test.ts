@@ -6,6 +6,7 @@ import {
   parseToolSource,
   collectTools,
   assertAllRegistered,
+  findOptInRegistrations,
   buildCatalog,
   renderCatalogHtml,
   injectCatalog,
@@ -250,6 +251,59 @@ describe('assertAllRegistered', () => {
   })
 })
 
+describe('opt-in tool groups', () => {
+  const server = `
+const OPT_IN_TOOL_GROUPS = [
+  { envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerDevTools },
+]
+registerATool(server, cli)
+`
+  let srcDir: string
+
+  beforeEach(() => {
+    srcDir = mkdtempSync(join(tmpdir(), 'gen-catalog-optin-'))
+    mkdirSync(join(srcDir, 'tools', 'dev'), { recursive: true })
+    writeFileSync(
+      join(srcDir, 'tools', 'dev', 'register-dev-tools.ts'),
+      `export function registerDevTools(server: McpServer, cli: Cli): void {
+  registerDevXTool(server, cli)
+  registerDevYTool(server, cli)
+}
+`,
+    )
+  })
+
+  afterEach(() => {
+    rmSync(srcDir, { recursive: true, force: true })
+  })
+
+  it('maps each tool register function of a group to the env var that enables it', () => {
+    expect(findOptInRegistrations(srcDir, server)).toEqual({
+      registerDevXTool: 'OBSIDIAN_ENABLE_DEV_TOOLS',
+      registerDevYTool: 'OBSIDIAN_ENABLE_DEV_TOOLS',
+    })
+  })
+
+  it('returns nothing when server.ts declares no opt-in group', () => {
+    expect(findOptInRegistrations(srcDir, 'registerATool(server, cli)')).toEqual({})
+  })
+
+  it('fails loudly when a group register function cannot be found in src/', () => {
+    const missing = server.replace('registerDevTools', 'registerGhostTools')
+
+    expect(() => findOptInRegistrations(srcDir, missing)).toThrow(/registerGhostTools/)
+  })
+
+  it('accepts a tool that only an opt-in group registers', () => {
+    const tools = [{ name: 'obsidian_x', registerFn: 'registerDevXTool', file: 'x.tool.ts' }]
+
+    expect(() => assertAllRegistered(tools, 'registerATool(server, cli)')).toThrow(/obsidian_x/)
+    expect(() =>
+      assertAllRegistered(tools, 'registerATool(server, cli)', { registerDevXTool: 'OBSIDIAN_ENABLE_DEV_TOOLS' }),
+    ).not.toThrow()
+  })
+})
+
 describe('buildCatalog', () => {
   const tools = [
     { name: 'obsidian_read_note', title: 'Read Note', description: 'Read', category: 'notes' },
@@ -297,6 +351,47 @@ describe('buildCatalog', () => {
     })
   })
 
+  it('counts opt-in tools apart from the default ones', () => {
+    const catalog = buildCatalog([
+      ...tools,
+      { name: 'obsidian_dev_x', title: 'Dev X', description: 'x', category: 'dev', optIn: 'OBSIDIAN_ENABLE_DEV_TOOLS' },
+    ])
+
+    expect(catalog.count).toBe(4)
+    expect(catalog.optInCount).toBe(1)
+  })
+
+  it('flags a category and its tools as opt-in with the env var that enables them', () => {
+    const catalog = buildCatalog([
+      { name: 'obsidian_dev_x', title: 'Dev X', description: 'x', category: 'dev', optIn: 'OBSIDIAN_ENABLE_DEV_TOOLS' },
+    ])
+
+    expect(catalog.categories[0]).toMatchObject({
+      id: 'dev',
+      optIn: 'OBSIDIAN_ENABLE_DEV_TOOLS',
+      tools: [{ name: 'obsidian_dev_x', optIn: 'OBSIDIAN_ENABLE_DEV_TOOLS' }],
+    })
+  })
+
+  it('lists opt-in categories after the default ones, even when their folder name sorts first', () => {
+    const catalog = buildCatalog([
+      { name: 'obsidian_dev_x', title: 'Dev X', description: 'x', category: 'dev', optIn: 'FLAG' },
+      { name: 'obsidian_web_x', title: 'Web X', description: 'x', category: 'web' },
+    ])
+
+    expect(catalog.categories.map((c: { id: string }) => c.id)).toEqual(['web', 'dev'])
+  })
+
+  it('does not flag a category that has default tools next to opt-in ones', () => {
+    const catalog = buildCatalog([
+      { name: 'obsidian_a', title: 'A', description: 'a', category: 'notes' },
+      { name: 'obsidian_b', title: 'B', description: 'b', category: 'notes', optIn: 'FLAG' },
+    ])
+
+    expect(catalog.categories[0].optIn).toBeUndefined()
+    expect(catalog.categories[0].tools.map((t: { optIn?: string }) => t.optIn)).toEqual([undefined, 'FLAG'])
+  })
+
   it('falls back to a capitalised folder name for an unknown category', () => {
     const catalog = buildCatalog([
       { name: 'obsidian_x', title: 'X', description: 'x', category: 'gizmos' },
@@ -328,6 +423,19 @@ describe('renderCatalogHtml', () => {
     expect(renderCatalogHtml(catalog)).not.toContain('<Note>')
   })
 
+  it('says in the nav and in the section which env var turns an opt-in category on', () => {
+    const html = renderCatalogHtml(
+      buildCatalog([{ name: 'obsidian_dev_x', title: 'Dev X', description: 'x', category: 'dev', optIn: 'OBSIDIAN_ENABLE_DEV_TOOLS' }]),
+    )
+
+    expect(html).toContain('<span class="badge">opt-in</span>')
+    expect(html).toContain('Off by default. Set <code>OBSIDIAN_ENABLE_DEV_TOOLS=1</code> to register these tools.')
+  })
+
+  it('shows no opt-in wording for default tools', () => {
+    expect(renderCatalogHtml(catalog)).not.toContain('opt-in')
+  })
+
   it('renders one anchored section per category', () => {
     expect(renderCatalogHtml(catalog)).toContain('id="tools-notes"')
   })
@@ -341,6 +449,12 @@ describe('injectCatalog', () => {
     '<!-- catalog:end -->',
     '<p>again <!--count-->0<!--/count--></p>',
   ].join('\n')
+
+  it('replaces the opt-in count when the page has that marker', () => {
+    const result = injectCatalog('<!--optin-count-->0<!--/optin-count--><!-- catalog:start --><!-- catalog:end -->', 'x', 9, 4)
+
+    expect(result).toContain('<!--optin-count-->4<!--/optin-count-->')
+  })
 
   it('replaces the block between the markers and every count', () => {
     const result = injectCatalog(page, '<ul>fresh</ul>', 78)
@@ -414,6 +528,34 @@ describe('generate', () => {
     expect(files['docs/tools.json']).toContain('obsidian_read_note')
     expect(files['docs/index.html']).toContain('<!--count-->1<!--/count-->')
     expect(readFileSync(join(root, 'docs', 'index.html'), 'utf8')).toContain('<!--count-->0')
+  })
+
+  it('counts a tool registered by an opt-in group as opt-in, not as a default tool', () => {
+    mkdirSync(join(root, 'src', 'tools', 'dev'), { recursive: true })
+    writeFileSync(
+      join(root, 'src', 'tools', 'dev', 'dev-x.tool.ts'),
+      toolSource(`title: 'Dev X', description: 'Dev',`, 'registerDevXTool').replace('obsidian_demo', 'obsidian_dev_x'),
+    )
+    writeFileSync(
+      join(root, 'src', 'tools', 'dev', 'register-dev-tools.ts'),
+      'export function registerDevTools(server: McpServer, cli: Cli): void {\n  registerDevXTool(server, cli)\n}\n',
+    )
+    writeFileSync(
+      join(root, 'src', 'server.ts'),
+      "const G = [{ envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerDevTools }]\nregisterReadNoteTool(server, cli)",
+    )
+    writeFileSync(
+      join(root, 'docs', 'index.html'),
+      '<!--count-->0<!--/count--><!--optin-count-->0<!--/optin-count--><!-- catalog:start --><!-- catalog:end -->',
+    )
+
+    const files = generate({ root, write: false })
+    const json = JSON.parse(files['docs/tools.json'])
+
+    expect(json.count).toBe(1)
+    expect(json.optInCount).toBe(1)
+    expect(files['docs/index.html']).toContain('<!--count-->1<!--/count-->')
+    expect(files['docs/index.html']).toContain('<!--optin-count-->1<!--/optin-count-->')
   })
 
   it('refuses to generate when a tool file is not registered in server.ts', () => {

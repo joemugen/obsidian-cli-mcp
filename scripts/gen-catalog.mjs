@@ -7,7 +7,8 @@
 //
 // Reads name, title and description of every `registerTool(...)` call found in
 // src/tools/**/*.tool.ts. No dependency, no build step. It refuses to guess: a value that is
-// not a plain string literal (or string literals joined with `+`), or a tool file that server.ts never registers, is an error.
+// not a plain string literal (or string literals joined with `+`), or a tool file that nothing registers, is an error.
+// Tools that only an opt-in group registers (`{ envVar: '…', register: fn }` in server.ts) are listed apart.
 
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
@@ -32,6 +33,10 @@ const CATEGORY_LABELS = {
   themes: 'Themes',
   snippets: 'Snippets',
   bases: 'Bases',
+  publish: 'Publish',
+  web: 'Web viewer',
+  dev: 'Developer',
+  lifecycle: 'App lifecycle',
 }
 
 const STRING_LITERAL =
@@ -172,8 +177,36 @@ export function collectTools(srcDir) {
   return tools.sort((a, b) => a.name.localeCompare(b.name))
 }
 
-export function assertAllRegistered(tools, serverSource) {
-  const missing = tools.filter((tool) => !new RegExp(`\\b${tool.registerFn}\\(\\s*server\\b`).test(serverSource))
+const OPT_IN_GROUP = /\{\s*envVar:\s*(?:'([^']+)'|"([^"]+)")\s*,\s*register:\s*(\w+)\s*\}/g
+
+function findSourceDefining(srcDir, fn) {
+  const definition = new RegExp(`export function ${fn}\\(`)
+  const file = readdirSync(srcDir, { recursive: true })
+    .map((entry) => join(srcDir, String(entry)))
+    .find((path) => path.endsWith('.ts') && definition.test(readFileSync(path, 'utf8')))
+  if (!file) throw new Error(`Opt-in group ${fn} is declared in server.ts but no file under src/ defines it`)
+  return readFileSync(file, 'utf8')
+}
+
+// Maps the register function of every tool that only an opt-in group registers to the env var
+// that turns the group on, e.g. { registerDevCdpTool: 'OBSIDIAN_ENABLE_DEV_TOOLS' }.
+export function findOptInRegistrations(srcDir, serverSource) {
+  const registrations = {}
+  for (const [, single, double, group] of serverSource.matchAll(OPT_IN_GROUP)) {
+    const source = findSourceDefining(srcDir, group)
+    for (const [, toolFn] of source.matchAll(/\b(register\w+)\(\s*server\b/g)) {
+      if (toolFn !== group) registrations[toolFn] = single ?? double
+    }
+  }
+  return registrations
+}
+
+export function assertAllRegistered(tools, serverSource, optInRegistrations = {}) {
+  const missing = tools.filter(
+    (tool) =>
+      !(tool.registerFn in optInRegistrations) &&
+      !new RegExp(`\\b${tool.registerFn}\\(\\s*server\\b`).test(serverSource),
+  )
   if (missing.length > 0) {
     const list = missing.map((tool) => `${tool.name} (${tool.file})`).join(', ')
     throw new Error(`Tool files never registered in server.ts: ${list}`)
@@ -182,7 +215,9 @@ export function assertAllRegistered(tools, serverSource) {
 
 export function buildCatalog(tools) {
   const known = Object.keys(CATEGORY_LABELS)
+  const optInOnly = (id) => tools.filter((tool) => tool.category === id).every((tool) => tool.optIn)
   const ids = [...new Set(tools.map((tool) => tool.category))].sort((a, b) => {
+    if (optInOnly(a) !== optInOnly(b)) return optInOnly(a) ? 1 : -1
     const [ra, rb] = [known.indexOf(a), known.indexOf(b)]
     if (ra === -1 && rb === -1) return a.localeCompare(b)
     return (ra === -1 ? Infinity : ra) - (rb === -1 ? Infinity : rb)
@@ -191,17 +226,24 @@ export function buildCatalog(tools) {
   const categories = ids.map((id) => {
     const members = tools
       .filter((tool) => tool.category === id)
-      .map(({ name, title, description }) => ({ name, title, description }))
+      .map(({ name, title, description, optIn }) => ({ name, title, description, ...(optIn && { optIn }) }))
       .sort((a, b) => a.name.localeCompare(b.name))
+    const optIn = members.every((tool) => tool.optIn) ? members[0].optIn : undefined
     return {
       id,
       label: CATEGORY_LABELS[id] ?? id.charAt(0).toUpperCase() + id.slice(1),
       count: members.length,
+      ...(optIn && { optIn }),
       tools: members,
     }
   })
 
-  return { source: 'src/tools/**/*.tool.ts', count: tools.length, categories }
+  return {
+    source: 'src/tools/**/*.tool.ts',
+    count: tools.filter((tool) => !tool.optIn).length,
+    optInCount: tools.filter((tool) => tool.optIn).length,
+    categories,
+  }
 }
 
 const escapeHtml = (text) =>
@@ -209,19 +251,22 @@ const escapeHtml = (text) =>
 
 export function renderCatalogHtml(catalog) {
   const nav = catalog.categories
-    .map((c) => `<li><a href="#tools-${escapeHtml(c.id)}">${escapeHtml(c.label)}</a> <span class="count">${c.count}</span></li>`)
+    .map(
+      (c) =>
+        `<li><a href="#tools-${escapeHtml(c.id)}">${escapeHtml(c.label)}</a>${c.optIn ? ' <span class="badge">opt-in</span>' : ''} <span class="count">${c.count}</span></li>`,
+    )
     .join('\n')
 
   const sections = catalog.categories.map((c) => {
     const items = c.tools
       .map(
         (t) =>
-          `<div class="tool"><dt><code>${escapeHtml(t.name)}</code> <span class="tool-title">${escapeHtml(t.title)}</span></dt>\n<dd>${escapeHtml(t.description)}</dd></div>`,
+          `<div class="tool"><dt><code>${escapeHtml(t.name)}</code> <span class="tool-title">${escapeHtml(t.title)}</span>${t.optIn && !c.optIn ? ' <span class="badge">opt-in</span>' : ''}</dt>\n<dd>${escapeHtml(t.description)}</dd></div>`,
       )
       .join('\n')
     return `<section class="tool-group" id="tools-${escapeHtml(c.id)}" aria-labelledby="tools-${escapeHtml(c.id)}-title">
 <h3 id="tools-${escapeHtml(c.id)}-title">${escapeHtml(c.label)} <span class="count">${c.count}</span></h3>
-<dl>
+${c.optIn ? `<p class="optin-note">Off by default. Set <code>${escapeHtml(c.optIn)}=1</code> to register these tools.</p>\n` : ''}<dl>
 ${items}
 </dl>
 </section>`
@@ -230,7 +275,7 @@ ${items}
   return `<nav class="tool-nav" aria-label="Tool categories">\n<ul>\n${nav}\n</ul>\n</nav>\n${sections.join('\n')}`
 }
 
-export function injectCatalog(page, catalogHtml, count) {
+export function injectCatalog(page, catalogHtml, count, optInCount = 0) {
   const block = /<!-- catalog:start -->[\s\S]*?<!-- catalog:end -->/
   if (!block.test(page)) {
     throw new Error('docs/index.html needs <!-- catalog:start --> and <!-- catalog:end --> markers')
@@ -238,12 +283,18 @@ export function injectCatalog(page, catalogHtml, count) {
   return page
     .replace(block, () => `<!-- catalog:start -->\n${catalogHtml}\n<!-- catalog:end -->`)
     .replace(/<!--count-->[\s\S]*?<!--\/count-->/g, `<!--count-->${count}<!--/count-->`)
+    .replace(
+      /<!--optin-count-->[\s\S]*?<!--\/optin-count-->/g,
+      `<!--optin-count-->${optInCount}<!--/optin-count-->`,
+    )
 }
 
 export function generate({ root, write = true }) {
   const srcDir = join(root, 'src')
-  const tools = collectTools(srcDir)
-  assertAllRegistered(tools, readFileSync(join(srcDir, 'server.ts'), 'utf8'))
+  const serverSource = readFileSync(join(srcDir, 'server.ts'), 'utf8')
+  const optIn = findOptInRegistrations(srcDir, serverSource)
+  const tools = collectTools(srcDir).map((tool) => (tool.registerFn in optIn ? { ...tool, optIn: optIn[tool.registerFn] } : tool))
+  assertAllRegistered(tools, serverSource, optIn)
 
   const catalog = buildCatalog(tools)
   const pagePath = join(root, 'docs', 'index.html')
@@ -251,7 +302,7 @@ export function generate({ root, write = true }) {
 
   const files = {
     'docs/tools.json': `${JSON.stringify(catalog, null, 2)}\n`,
-    'docs/index.html': injectCatalog(readFileSync(pagePath, 'utf8'), renderCatalogHtml(catalog), catalog.count),
+    'docs/index.html': injectCatalog(readFileSync(pagePath, 'utf8'), renderCatalogHtml(catalog), catalog.count, catalog.optInCount),
   }
 
   if (write) for (const [path, content] of Object.entries(files)) writeFileSync(join(root, path), content)
