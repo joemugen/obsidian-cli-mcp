@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Before submitting, check the [existing issues](https://github.com/joemugen/obsidian-cli-mcp/issues)
-        and the [Obsidian CLI docs](https://github.com/obsidianmd/obsidian-cli) to confirm the command exists.
+        and the [Obsidian CLI docs](https://obsidian.md/help/cli) to confirm the command exists.
 
   - type: textarea
     id: problem
