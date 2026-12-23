@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">
+  <title id="t">obsidian-cli-mcp</title>
+  <desc id="d">Give your AI agent the real Obsidian, not just your markdown files.</desc>
+  <rect width="1280" height="640" fill="#111216"/>
+  <rect x="80" y="96" width="8" height="260" fill="#5fd3c3"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+    <text x="120" y="120" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="34" font-weight="700" fill="#5fd3c3">obsidian-cli-mcp_</text>
+    <text x="120" y="224" font-size="64" font-weight="700" fill="#ebe9e4">Give your AI agent the real</text>
+    <text x="120" y="304" font-size="64" font-weight="700" fill="#ebe9e4">Obsidian, not just your</text>
+    <text x="120" y="384" font-size="64" font-weight="700" fill="#ebe9e4">markdown files.</text>
+    <text x="120" y="456" font-size="30" fill="#a3a6b3">An MCP server that drives the official Obsidian CLI.</text>
+  </g>
+  <rect x="120" y="500" width="640" height="64" rx="10" fill="#1d2027" stroke="#2c2f38" stroke-width="2"/>
+  <text x="148" y="543" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="26" fill="#ebe9e4">npx -y @joemugen/obsidian-cli-mcp</text>
+  <text x="1200" y="596" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="20" fill="#a3a6b3">Not affiliated with or endorsed by Obsidian.</text>
+</svg>
