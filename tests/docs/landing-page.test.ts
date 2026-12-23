@@ -1,0 +1,174 @@
+import { describe, it, expect } from 'vitest'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { generate } from '../../scripts/gen-catalog.mjs'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const docs = join(root, 'docs')
+const read = (path: string) => readFileSync(join(root, path), 'utf8')
+
+const page = read('docs/index.html')
+const css = read('docs/assets/site.css')
+const script = read('docs/assets/copy.js')
+
+const attributeValues = (html: string, attribute: string): string[] =>
+  [...html.matchAll(new RegExp(`\\s${attribute}="([^"]*)"`, 'g'))].map((m) => m[1])
+
+describe('landing page: generated catalog', () => {
+  it('has docs/tools.json and docs/index.html in sync with src/tools', () => {
+    const expected = generate({ root, write: false })
+
+    expect(read('docs/tools.json')).toBe(expected['docs/tools.json'])
+    expect(page).toBe(expected['docs/index.html'])
+  })
+
+  it('shows as many tools as server.ts registers', () => {
+    const registered = [...read('src/server.ts').matchAll(/^\s+register\w+\(server, cli\)$/gm)]
+    const shown = [...page.matchAll(/<!--count-->(\d+)<!--\/count-->/g)].map((m) => Number(m[1]))
+
+    expect(shown.length).toBeGreaterThan(0)
+    expect(new Set(shown)).toEqual(new Set([registered.length]))
+    expect(JSON.parse(read('docs/tools.json')).count).toBe(registered.length)
+  })
+
+  it('lists every tool once', () => {
+    const listed = [...page.matchAll(/<dt><code>(obsidian_\w+)<\/code>/g)].map((m) => m[1])
+
+    expect(listed).toHaveLength(JSON.parse(read('docs/tools.json')).count)
+    expect(new Set(listed).size).toBe(listed.length)
+  })
+})
+
+describe('landing page: no external request', () => {
+  it('loads no stylesheet, script, image, frame, font or form target from another origin', () => {
+    const loaded = [
+      ...attributeValues(page.replace(/<a\s[^>]*>/g, ''), 'src'),
+      ...attributeValues(page.replace(/<a\s[^>]*>/g, ''), 'href'),
+      ...attributeValues(page, 'action'),
+    ]
+
+    expect(loaded.filter((url) => /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(url))).toEqual([])
+  })
+
+  it('uses no remote URL, import or font in the stylesheet or the script', () => {
+    expect(css).not.toMatch(/@import|@font-face|url\(\s*['"]?(?:https?:)?\/\//i)
+    expect(script).not.toMatch(/https?:\/\/|fetch\(|XMLHttpRequest|WebSocket|sendBeacon/)
+  })
+
+  it('declares a content security policy that blocks everything but its own files', () => {
+    const csp = page.match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? ''
+
+    expect(csp).toContain("default-src 'none'")
+    expect(csp).not.toMatch(/https?:|\*|unsafe-/)
+  })
+
+  it('only links out to the repository, npm and Obsidian', () => {
+    const anchors = [...page.matchAll(/<a\s[^>]*href="(https?:\/\/[^"]+)"/g)].map(
+      (m) => new URL(m[1]),
+    )
+    const allowed = [
+      'github.com/joemugen/obsidian-cli-mcp',
+      'www.npmjs.com/package/@joemugen/obsidian-cli-mcp',
+      'obsidian.md',
+    ]
+
+    const unexpected = anchors.filter(
+      (url) =>
+        !allowed.some((prefix) =>
+          `${url.host}${url.pathname}`.replace(/\/$/, '').startsWith(prefix),
+        ),
+    )
+
+    expect(unexpected.map(String)).toEqual([])
+  })
+})
+
+describe('landing page: links and structure', () => {
+  const ids = attributeValues(page, 'id')
+
+  it('has unique ids', () => {
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('points every in-page link at an existing id', () => {
+    const fragments = attributeValues(page, 'href')
+      .filter((href) => href.startsWith('#'))
+      .map((href) => href.slice(1))
+
+    expect(fragments.filter((fragment) => !ids.includes(fragment))).toEqual([])
+  })
+
+  it('points every relative link and asset at an existing file', () => {
+    const relative = [...attributeValues(page, 'href'), ...attributeValues(page, 'src')].filter(
+      (url) => !url.startsWith('#') && !/^[a-z][a-z0-9+.-]*:/i.test(url),
+    )
+
+    expect(relative.length).toBeGreaterThan(0)
+    expect(relative.filter((url) => !existsSync(join(docs, url.split('#')[0])))).toEqual([])
+  })
+
+  it('wires every copy button to an existing code block', () => {
+    const targets = attributeValues(page, 'data-copy-target')
+
+    expect(targets.length).toBeGreaterThan(0)
+    expect(targets.filter((target) => !ids.includes(target))).toEqual([])
+  })
+
+  it('has one h1, a main landmark and a language', () => {
+    expect(page.match(/<h1[\s>]/g)).toHaveLength(1)
+    expect(page).toContain('<main id="main">')
+    expect(page).toContain('<html lang="en">')
+  })
+
+  it('exposes the repository setup blocks as valid JSON mentioning the package', () => {
+    const blocks = [...page.matchAll(/<code id="cfg-[\w-]+">([\s\S]*?)<\/code>/g)].map((m) => m[1])
+
+    expect(blocks).toHaveLength(4)
+    for (const block of blocks) {
+      expect(() => JSON.parse(block)).not.toThrow()
+      expect(block).toContain('@joemugen/obsidian-cli-mcp')
+    }
+  })
+})
+
+describe('landing page: content guardrails', () => {
+  it('states that the project is not affiliated with Obsidian', () => {
+    expect(page).toContain('Not affiliated with or endorsed by Obsidian.')
+  })
+
+  it('shows the one-line install command', () => {
+    expect(page).toContain('<code id="install-cmd">npx -y @joemugen/obsidian-cli-mcp</code>')
+  })
+
+  it('states the trade-off: Obsidian running and the CLI installed', () => {
+    expect(page).toMatch(/desktop app must be (?:running|open)/)
+  })
+
+  it('does not claim features that are not in src/', () => {
+    expect(page).not.toMatch(/doctor|toolsets?\b|note_context|obsidian_undo/i)
+  })
+
+  it('has no fabricated demo: each demo slot is a "coming soon" placeholder', () => {
+    expect(page.match(/Demo coming soon/g)).toHaveLength(3)
+    expect(page).not.toMatch(/<img|<video|<picture|<canvas/i)
+  })
+
+  it('tells the truth about the HTTP transport', () => {
+    expect(read('src/transports/http.ts')).toContain("host: '0.0.0.0'")
+    expect(page).toContain('listens on all network interfaces')
+    expect(page).toContain('no authentication')
+  })
+
+  it('claims no telemetry only while src/ has no network client', () => {
+    const sources = (readdirSync(join(root, 'src'), { recursive: true }) as string[])
+      .filter((file) => file.endsWith('.ts'))
+      .map((file) => read(join('src', file)))
+      .join('\n')
+
+    expect(sources).not.toMatch(
+      /\bfetch\(|node:https?|node:net\b|node:dgram|node:tls|XMLHttpRequest|WebSocket|axios|undici/,
+    )
+    expect(page).toContain('No telemetry.')
+  })
+})

@@ -94,12 +94,15 @@ describe('parseToolSource', () => {
       inputSchema: { title: 'Nested title', description: 'Nested description' },
     `,
     ],
-  ])('ignores title and description keys nested in a config written %s the real ones', (_, config) => {
-    const tool = parseToolSource(toolSource(config), 'demo.tool.ts')
+  ])(
+    'ignores title and description keys nested in a config written %s the real ones',
+    (_, config) => {
+      const tool = parseToolSource(toolSource(config), 'demo.tool.ts')
 
-    expect(tool.title).toBe('Real Title')
-    expect(tool.description).toBe('Real description')
-  })
+      expect(tool.title).toBe('Real Title')
+      expect(tool.description).toBe('Real description')
+    },
+  )
 
   it('keeps braces and quotes inside strings from confusing the scan', () => {
     const source = toolSource(`
@@ -228,9 +231,24 @@ describe('assertAllRegistered', () => {
 describe('buildCatalog', () => {
   const tools = [
     { name: 'obsidian_read_note', title: 'Read Note', description: 'Read', category: 'notes' },
-    { name: 'obsidian_set_property', title: 'Set Property', description: 'Set', category: 'properties' },
-    { name: 'obsidian_list_orphans', title: 'List Orphans', description: 'Orphans', category: 'links' },
-    { name: 'obsidian_create_note', title: 'Create Note', description: 'Create', category: 'notes' },
+    {
+      name: 'obsidian_set_property',
+      title: 'Set Property',
+      description: 'Set',
+      category: 'properties',
+    },
+    {
+      name: 'obsidian_list_orphans',
+      title: 'List Orphans',
+      description: 'Orphans',
+      category: 'links',
+    },
+    {
+      name: 'obsidian_create_note',
+      title: 'Create Note',
+      description: 'Create',
+      category: 'notes',
+    },
   ]
 
   it('counts the tools', () => {
