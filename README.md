@@ -161,7 +161,7 @@ The server exposes a Streamable HTTP endpoint at `http://localhost:3000/mcp`.
 
 The Obsidian CLI converts literal `\n` and `\t` in `content` into a newline and a tab, which silently alters text such as `\theta` or `C:\new`. Pass `raw: true` to keep backslashes exactly as typed.
 
-Available on `obsidian_create_note`, `obsidian_append_note`, `obsidian_prepend_note`, `obsidian_create_base_item`, `obsidian_append_daily` and `obsidian_prepend_daily`.
+Available on `obsidian_create_note`, `obsidian_create_unique_note`, `obsidian_append_note`, `obsidian_prepend_note`, `obsidian_create_base_item`, `obsidian_append_daily` and `obsidian_prepend_daily`.
 
 - **Requires Obsidian CLI >= 1.16.** The flag is only sent when `raw` is set. CLI 1.15.1 accepts it without error but has no `raw` option, so backslashes are still converted there.
 - Optional, off by default: omitting it keeps the previous behaviour.
@@ -176,6 +176,7 @@ Available on `obsidian_create_note`, `obsidian_append_note`, `obsidian_prepend_n
 |------|-------------|
 | `obsidian_read_note` | Read a note by name or path |
 | `obsidian_create_note` | Create a new note |
+| `obsidian_create_unique_note` | Create a unique (timestamp-named) note *(requires the Unique note creator core plugin)* |
 | `obsidian_delete_note` | Delete a note |
 | `obsidian_move_note` | Move a note to another folder |
 | `obsidian_rename_note` | Rename a note (updates all backlinks) |

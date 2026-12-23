@@ -81,6 +81,7 @@ import { registerEnableSnippetTool } from './tools/snippets/enable-snippet.tool.
 import { registerDisableSnippetTool } from './tools/snippets/disable-snippet.tool.js'
 import { registerDiffTool } from './tools/notes/diff.tool.js'
 import { registerEvalTool } from './tools/notes/eval.tool.js'
+import { registerCreateUniqueNoteTool } from './tools/notes/create-unique-note.tool.js'
 
 export function createServer(): McpServer {
   const cli = new ObsidianCliService(
@@ -171,6 +172,7 @@ export function createServer(): McpServer {
   registerDisableSnippetTool(server, cli)
   registerDiffTool(server, cli)
   registerEvalTool(server, cli)
+  registerCreateUniqueNoteTool(server, cli)
 
   return server
 }
