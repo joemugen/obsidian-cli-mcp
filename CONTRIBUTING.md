@@ -202,7 +202,7 @@ const OPT_IN_TOOL_GROUPS: readonly OptInToolGroup[] = [
 ]
 ```
 
-To add a group: create `src/tools/<group>/register-<group>-tools.ts` calling each `register*Tool`, add one entry to that list, and document the variable in the README. The group is registered only when its variable is exactly `1`. `createServer(env)` takes the environment as a parameter so tests can check both cases (see `tests/server.test.ts`). Mark any tool that runs arbitrary code or writes outside the vault as `SENSITIVE:` at the start of its description.
+To add a group: create `src/tools/<group>/register-<group>-tools.ts` calling each `register*Tool`, add one entry to that list, and document the variable in the README. The group is registered only when its variable is exactly `1`. `createServer(env)` takes the environment as a parameter so tests can check both cases (see `tests/server.test.ts`). In an opt-in group, start the description of any tool that runs arbitrary code or writes outside the vault with `SENSITIVE:`.
 
 ### 4. Update `README.md`
 
