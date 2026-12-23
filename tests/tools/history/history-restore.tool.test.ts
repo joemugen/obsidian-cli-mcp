@@ -32,4 +32,10 @@ describe('registerHistoryRestoreTool', () => {
     registerHistoryRestoreTool(server as never, makeCli())
     expect(server.registerTool).toHaveBeenCalledWith('obsidian_history_restore', expect.objectContaining({ title: 'History Restore' }), expect.any(Function))
   })
+
+  it('points to obsidian_history_versions in its description', () => {
+    const server = { registerTool: vi.fn() }
+    registerHistoryRestoreTool(server as never, makeCli())
+    expect(server.registerTool).toHaveBeenCalledWith('obsidian_history_restore', expect.objectContaining({ description: expect.stringContaining('obsidian_history_versions') }), expect.any(Function))
+  })
 })
