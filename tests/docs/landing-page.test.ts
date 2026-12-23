@@ -133,6 +133,15 @@ describe('landing page: links and structure', () => {
 })
 
 describe('landing page: content guardrails', () => {
+  it('links the licence documents that exist in the repository', () => {
+    for (const file of ['LICENSE', 'NOTICE', 'CODE_OF_CONDUCT.md']) {
+      expect(existsSync(join(root, file))).toBe(true)
+      expect(page).toContain(`/blob/master/${file}`)
+    }
+    expect(read('README.md')).toContain('### Commercial licensing')
+    expect(page).toContain('obsidian-cli-mcp#commercial-licensing')
+  })
+
   it('states that the project is not affiliated with Obsidian', () => {
     expect(page).toContain('Not affiliated with or endorsed by Obsidian.')
   })
