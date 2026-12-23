@@ -335,4 +335,10 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for architecture overview, design decis
 
 ## License
 
-See [LICENSE](./LICENSE).
+Released under the [GNU AGPL-3.0](./LICENSE) (`AGPL-3.0-only`). See [NOTICE](./NOTICE) for the copyright notice.
+
+### Commercial licensing
+
+If you intend to use this software as part of a commercial product or service without complying with the AGPL-3.0 terms (e.g. without open-sourcing your own code), a separate commercial license is required. Contact the maintainer through their [GitHub profile](https://github.com/joemugen).
+
+This project is independent and is not affiliated with or endorsed by Obsidian.
