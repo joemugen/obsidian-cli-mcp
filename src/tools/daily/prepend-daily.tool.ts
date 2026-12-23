@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { ObsidianCliService } from '../../services/obsidian-cli.service.js'
 
-type PrependDailyParams = { content: string; inline: boolean | undefined; vault: string | undefined; raw: boolean | undefined; heading: string | undefined }
+type PrependDailyParams = { content: string; inline: boolean | undefined; vault: string | undefined; raw: boolean | undefined; heading: string | undefined; open: boolean | undefined; paneType: 'tab' | 'split' | 'window' | undefined }
 
 export async function prependDailyHandler(params: PrependDailyParams, cli: ObsidianCliService) {
   try {
@@ -25,6 +25,8 @@ export function registerPrependDailyTool(server: McpServer, cli: ObsidianCliServ
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
         raw: z.boolean().optional().describe('Keep backslashes as typed: literal \\n and \\t are NOT converted to newline/tab. Requires Obsidian CLI >= 1.16.'),
         heading: z.string().optional().describe('Target heading section: prepend within this heading instead of the whole note'),
+        open: z.boolean().optional().describe('Open the daily note in the app after writing to it'),
+        paneType: z.enum(['tab', 'split', 'window']).optional().describe('Where to open the note: tab, split or window'),
       },
     },
     (params) => prependDailyHandler(params, cli),

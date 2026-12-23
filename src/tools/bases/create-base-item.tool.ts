@@ -10,6 +10,8 @@ type CreateBaseItemParams = {
   content: string | undefined
   vault: string | undefined
   raw: boolean | undefined
+  open: boolean | undefined
+  newtab: boolean | undefined
 }
 
 export async function createBaseItemHandler(params: CreateBaseItemParams, cli: ObsidianCliService) {
@@ -35,6 +37,8 @@ export function registerCreateBaseItemTool(server: McpServer, cli: ObsidianCliSe
         content: z.string().optional().describe('Initial content for the new item'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
         raw: z.boolean().optional().describe('Keep backslashes as typed: literal \\n and \\t are NOT converted to newline/tab. Requires Obsidian CLI >= 1.16.'),
+        open: z.boolean().optional().describe('Open the new item in the app after creating it'),
+        newtab: z.boolean().optional().describe('Open the new item in a new tab'),
       },
     },
     (params) => createBaseItemHandler(params, cli),

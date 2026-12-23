@@ -1,6 +1,7 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { createBaseItemHandler, registerCreateBaseItemTool } from '../../../src/tools/bases/create-base-item.tool.js'
+import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
 
 const makeCli = () => ({ run: vi.fn() }) as unknown as ObsidianCliService
 
@@ -57,5 +58,25 @@ describe('registerCreateBaseItemTool', () => {
     expect(inputSchema.raw.safeParse(undefined).success).toBe(true)
     expect(inputSchema.raw.safeParse('yes').success).toBe(false)
     expect(inputSchema.raw.description).toContain('1.16')
+  })
+})
+
+describe('obsidian_create_base_item UI options', () => {
+  it('sends open and newtab to the CLI so the new item is shown in a new tab', async () => {
+    const cli = await callRegisteredTool(registerCreateBaseItemTool, { file: 'projects.base', name: 'New Project', open: true, newtab: true })
+
+    expect(cli.run).toHaveBeenCalledWith('base:create', { file: 'projects.base', name: 'New Project', open: true, newtab: true })
+  })
+
+  it('exposes open and newtab as optional booleans in the input schema', () => {
+    const server = { registerTool: vi.fn() }
+    registerCreateBaseItemTool(server as never, makeCli())
+    const { inputSchema } = server.registerTool.mock.calls[0][1]
+    expect(inputSchema.open.safeParse(true).success).toBe(true)
+    expect(inputSchema.open.safeParse(undefined).success).toBe(true)
+    expect(inputSchema.open.safeParse('yes').success).toBe(false)
+    expect(inputSchema.newtab.safeParse(true).success).toBe(true)
+    expect(inputSchema.newtab.safeParse(undefined).success).toBe(true)
+    expect(inputSchema.newtab.safeParse('yes').success).toBe(false)
   })
 })

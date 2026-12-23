@@ -10,6 +10,8 @@ type CreateNoteParams = {
   overwrite: boolean | undefined
   vault: string | undefined
   raw: boolean | undefined
+  open: boolean | undefined
+  newtab: boolean | undefined
 }
 
 export async function createNoteHandler(params: CreateNoteParams, cli: ObsidianCliService) {
@@ -35,6 +37,8 @@ export function registerCreateNoteTool(server: McpServer, cli: ObsidianCliServic
         overwrite: z.boolean().optional().describe('Overwrite if file already exists'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
         raw: z.boolean().optional().describe('Keep backslashes as typed: literal \\n and \\t are NOT converted to newline/tab. Requires Obsidian CLI >= 1.16.'),
+        open: z.boolean().optional().describe('Open the note in the app after creating it'),
+        newtab: z.boolean().optional().describe('Open the note in a new tab'),
       },
     },
     (params) => createNoteHandler(params, cli),

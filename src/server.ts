@@ -93,11 +93,20 @@ import { registerPublishOpenTool } from './tools/publish/publish-open.tool.js'
 import { registerPublishRemoveTool } from './tools/publish/publish-remove.tool.js'
 import { registerPublishSiteTool } from './tools/publish/publish-site.tool.js'
 import { registerPublishStatusTool } from './tools/publish/publish-status.tool.js'
+import { registerOpenFileTool } from './tools/workspace/open-file.tool.js'
+import { registerOpenRandomTool } from './tools/workspace/open-random.tool.js'
+import { registerOpenDailyTool } from './tools/workspace/open-daily.tool.js'
+import { registerOpenSearchTool } from './tools/search/open-search.tool.js'
+import { registerOpenTabTool } from './tools/workspace/open-tab.tool.js'
+import { registerHistoryOpenTool } from './tools/history/history-open.tool.js'
+import { registerSyncOpenTool } from './tools/sync/sync-open.tool.js'
 import { registerOptInToolGroups, type OptInToolGroup } from './opt-in-tool-groups.js'
 import { registerDevTools } from './tools/dev/register-dev-tools.js'
+import { registerLifecycleTools } from './tools/lifecycle/register-lifecycle-tools.js'
 
 const OPT_IN_TOOL_GROUPS: readonly OptInToolGroup[] = [
   { envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerDevTools },
+  { envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerLifecycleTools },
 ]
 
 export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
@@ -201,6 +210,13 @@ export function createServer(env: NodeJS.ProcessEnv = process.env): McpServer {
   registerPublishRemoveTool(server, cli)
   registerPublishSiteTool(server, cli)
   registerPublishStatusTool(server, cli)
+  registerOpenFileTool(server, cli)
+  registerOpenRandomTool(server, cli)
+  registerOpenDailyTool(server, cli)
+  registerOpenSearchTool(server, cli)
+  registerOpenTabTool(server, cli)
+  registerHistoryOpenTool(server, cli)
+  registerSyncOpenTool(server, cli)
   registerOptInToolGroups(server, cli, OPT_IN_TOOL_GROUPS, env)
 
   return server

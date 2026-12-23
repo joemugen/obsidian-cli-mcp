@@ -26,6 +26,8 @@ const DEV_TOOLS = [
   'obsidian_reload_plugin',
 ]
 
+const LIFECYCLE_TOOLS = ['obsidian_sync_toggle', 'obsidian_plugins_restrict', 'obsidian_reload_vault', 'obsidian_restart_app']
+
 const registeredToolNames = (env: NodeJS.ProcessEnv = {}): string[] => {
   const registerTool = vi.spyOn(McpServer.prototype, 'registerTool').mockImplementation(() => undefined as never)
   createServer(env)
@@ -42,11 +44,13 @@ describe('createServer', () => {
     expect(names).toHaveLength(countToolFiles(TOOLS_DIR))
   })
 
-  it('registers every tool file except the dev tools by default', () => {
+  it('registers every tool file except the dev and lifecycle tools by default', () => {
     const names = registeredToolNames()
 
     expect(new Set(names).size).toBe(names.length)
-    expect(names).toHaveLength(countToolFiles(TOOLS_DIR) - countToolFiles(join(TOOLS_DIR, 'dev')))
+    expect(names).toHaveLength(
+      countToolFiles(TOOLS_DIR) - countToolFiles(join(TOOLS_DIR, 'dev')) - countToolFiles(join(TOOLS_DIR, 'lifecycle')),
+    )
   })
 
   it('does not register any dev tool by default', () => {
@@ -63,6 +67,22 @@ describe('createServer', () => {
     const names = registeredToolNames({ OBSIDIAN_ENABLE_DEV_TOOLS: value })
 
     expect(DEV_TOOLS.filter((tool) => names.includes(tool))).toEqual([])
+  })
+
+  it('does not register any app lifecycle tool by default', () => {
+    const names = registeredToolNames()
+
+    expect(LIFECYCLE_TOOLS.filter((tool) => names.includes(tool))).toEqual([])
+  })
+
+  it('registers the app lifecycle tools with the same OBSIDIAN_ENABLE_DEV_TOOLS opt-in', () => {
+    expect(registeredToolNames({ OBSIDIAN_ENABLE_DEV_TOOLS: '1' })).toEqual(expect.arrayContaining(LIFECYCLE_TOOLS))
+  })
+
+  it.each(['0', 'true', ''])('does not register the app lifecycle tools when OBSIDIAN_ENABLE_DEV_TOOLS is %j', (value) => {
+    const names = registeredToolNames({ OBSIDIAN_ENABLE_DEV_TOOLS: value })
+
+    expect(LIFECYCLE_TOOLS.filter((tool) => names.includes(tool))).toEqual([])
   })
 
   it('registers the core-plugin tools', () => {
