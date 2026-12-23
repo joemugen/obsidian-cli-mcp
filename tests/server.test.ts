@@ -12,20 +12,57 @@ const countToolFiles = (dir: string): number =>
     0,
   )
 
-const registeredToolNames = (): string[] => {
+const DEV_TOOLS = [
+  'obsidian_dev_cdp',
+  'obsidian_dev_console',
+  'obsidian_dev_css',
+  'obsidian_dev_debug',
+  'obsidian_dev_dom',
+  'obsidian_dev_errors',
+  'obsidian_dev_mobile',
+  'obsidian_dev_screenshot',
+  'obsidian_dev_startup',
+  'obsidian_devtools',
+  'obsidian_reload_plugin',
+]
+
+const registeredToolNames = (env: NodeJS.ProcessEnv = {}): string[] => {
   const registerTool = vi.spyOn(McpServer.prototype, 'registerTool').mockImplementation(() => undefined as never)
-  createServer()
+  createServer(env)
   const names = registerTool.mock.calls.map(([name]) => name)
   registerTool.mockRestore()
   return names
 }
 
 describe('createServer', () => {
-  it('registers every tool file exactly once', () => {
-    const names = registeredToolNames()
+  it('registers every tool file exactly once when the dev tools are enabled', () => {
+    const names = registeredToolNames({ OBSIDIAN_ENABLE_DEV_TOOLS: '1' })
 
     expect(new Set(names).size).toBe(names.length)
     expect(names).toHaveLength(countToolFiles(TOOLS_DIR))
+  })
+
+  it('registers every tool file except the dev tools by default', () => {
+    const names = registeredToolNames()
+
+    expect(new Set(names).size).toBe(names.length)
+    expect(names).toHaveLength(countToolFiles(TOOLS_DIR) - countToolFiles(join(TOOLS_DIR, 'dev')))
+  })
+
+  it('does not register any dev tool by default', () => {
+    const names = registeredToolNames()
+
+    expect(DEV_TOOLS.filter((tool) => names.includes(tool))).toEqual([])
+  })
+
+  it('registers the dev tools when OBSIDIAN_ENABLE_DEV_TOOLS is 1', () => {
+    expect(registeredToolNames({ OBSIDIAN_ENABLE_DEV_TOOLS: '1' })).toEqual(expect.arrayContaining(DEV_TOOLS))
+  })
+
+  it.each(['0', 'true', ''])('does not register the dev tools when OBSIDIAN_ENABLE_DEV_TOOLS is %j', (value) => {
+    const names = registeredToolNames({ OBSIDIAN_ENABLE_DEV_TOOLS: value })
+
+    expect(DEV_TOOLS.filter((tool) => names.includes(tool))).toEqual([])
   })
 
   it('registers the core-plugin tools', () => {
