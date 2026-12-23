@@ -11,13 +11,13 @@ describe('prependDailyHandler', () => {
 
   it('calls CLI daily:prepend command with content', async () => {
     vi.mocked(cli.run).mockResolvedValueOnce('')
-    await prependDailyHandler({ content: 'Top entry', inline: undefined, vault: undefined, raw: undefined }, cli)
+    await prependDailyHandler({ content: 'Top entry', inline: undefined, vault: undefined, raw: undefined, heading: undefined }, cli)
     expect(cli.run).toHaveBeenCalledWith('daily:prepend', { content: 'Top entry', inline: undefined, vault: undefined, raw: undefined })
   })
 
   it('returns isError:true when CLI throws', async () => {
     vi.mocked(cli.run).mockRejectedValueOnce(new Error('error'))
-    const result = await prependDailyHandler({ content: 'text', inline: undefined, vault: undefined, raw: undefined }, cli)
+    const result = await prependDailyHandler({ content: 'text', inline: undefined, vault: undefined, raw: undefined, heading: undefined }, cli)
     expect(result.isError).toBe(true)
   })
 
@@ -27,6 +27,14 @@ describe('prependDailyHandler', () => {
     await prependDailyHandler({ content: 'C:\\new \\theta', inline: undefined, vault: undefined, raw: true }, cli)
 
     expect(cli.run).toHaveBeenCalledWith('daily:prepend', expect.objectContaining({ raw: true }))
+  })
+
+  it('passes heading to the CLI so content targets that section', async () => {
+    vi.mocked(cli.run).mockResolvedValueOnce('')
+
+    await prependDailyHandler({ content: 'Entry', inline: undefined, vault: undefined, raw: undefined, heading: 'Tasks' }, cli)
+
+    expect(cli.run).toHaveBeenCalledWith('daily:prepend', expect.objectContaining({ heading: 'Tasks' }))
   })
 })
 
@@ -45,5 +53,14 @@ describe('registerPrependDailyTool', () => {
     expect(inputSchema.raw.safeParse(undefined).success).toBe(true)
     expect(inputSchema.raw.safeParse('yes').success).toBe(false)
     expect(inputSchema.raw.description).toContain('1.16')
+  })
+
+  it('exposes an optional heading string in the input schema', () => {
+    const server = { registerTool: vi.fn() }
+    registerPrependDailyTool(server as never, makeCli())
+    const { inputSchema } = server.registerTool.mock.calls[0][1]
+    expect(inputSchema.heading.safeParse('Tasks').success).toBe(true)
+    expect(inputSchema.heading.safeParse(undefined).success).toBe(true)
+    expect(inputSchema.heading.safeParse(42).success).toBe(false)
   })
 })
