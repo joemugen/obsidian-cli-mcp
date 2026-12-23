@@ -44,6 +44,7 @@ npm run format        # Prettier
 src/
 ├── index.ts                    # entrypoint — detects stdio vs HTTP
 ├── server.ts                   # McpServer creation + tool registration
+├── opt-in-tool-groups.ts       # registers a tool group only when its env var is "1"
 ├── transports/
 │   ├── stdio.ts
 │   └── http.ts                 # Fastify + StreamableHTTPServerTransport
@@ -70,6 +71,7 @@ src/
     ├── snippets/     # 4 tools
     ├── web/          # 1 tool  (Web viewer core plugin)
     ├── publish/      # 6 tools (Publish core plugin)
+    ├── dev/          # 11 tools (opt-in: OBSIDIAN_ENABLE_DEV_TOOLS=1)
     └── core-plugin-command.ts  # shared runner for core-plugin commands
 ```
 
@@ -189,6 +191,18 @@ export function registerMyTool(server: McpServer, cli: ObsidianCliService): void
 ### 3. Register in `server.ts`
 
 Add the import and the `register*Tool(server, cli)` call in `src/server.ts`, following the existing pattern.
+
+### Opt-in tool groups
+
+Tools that act on the running app rather than on notes are not registered by default. A group is a register function plus the env var that enables it, listed in `OPT_IN_TOOL_GROUPS` in `src/server.ts`:
+
+```typescript
+const OPT_IN_TOOL_GROUPS: readonly OptInToolGroup[] = [
+  { envVar: 'OBSIDIAN_ENABLE_DEV_TOOLS', register: registerDevTools },
+]
+```
+
+To add a group: create `src/tools/<group>/register-<group>-tools.ts` calling each `register*Tool`, add one entry to that list, and document the variable in the README. The group is registered only when its variable is exactly `1`. `createServer(env)` takes the environment as a parameter so tests can check both cases (see `tests/server.test.ts`). Mark any tool that runs arbitrary code or writes outside the vault as `SENSITIVE:` at the start of its description.
 
 ### 4. Update `README.md`
 

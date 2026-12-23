@@ -1,6 +1,6 @@
 # obsidian-cli-mcp
 
-MCP server for the [Obsidian CLI](https://obsidian.md/help/cli) — exposes 93 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client.
+MCP server for the [Obsidian CLI](https://obsidian.md/help/cli) — exposes 93 semantic tools to read, write and manage your Obsidian vault from any MCP-compatible AI client, plus 11 [opt-in developer tools](#opt-in-developer-tools).
 
 ## Requirements
 
@@ -37,6 +37,7 @@ npm install -g @joemugen/obsidian-cli-mcp
 | `OBSIDIAN_VAULT` | Default vault name | active vault |
 | `MCP_TRANSPORT` | `stdio` or `http` | `stdio` |
 | `MCP_PORT` | HTTP port (when `MCP_TRANSPORT=http`) | `3000` |
+| `OBSIDIAN_ENABLE_DEV_TOOLS` | Set to `1` to register the [developer tools](#opt-in-developer-tools) | unset (tools absent) |
 
 > **Tip:** apps started from the Dock, Finder or a desktop launcher (Claude Desktop, for example) do not always see your shell `PATH`. Set `OBSIDIAN_BIN` to the absolute path of the registered CLI: `/usr/local/bin/obsidian` on macOS, `~/.local/bin/obsidian` on Linux (expanded to a full path, e.g. `/home/you/.local/bin/obsidian`). The examples below use the macOS path.
 
@@ -172,6 +173,27 @@ Available on `obsidian_create_note`, `obsidian_create_unique_note`, `obsidian_ap
 ## Tools that need a core plugin
 
 Some Obsidian commands only exist while their core plugin is enabled: Unique note creator (`obsidian_create_unique_note`), Workspaces, Web viewer and Publish. Each of these tools names its required plugin in its description. When the plugin is disabled the CLI answers `Error: Command "…" not found`, and the tool returns it with `isError: true`. Enable the plugin in Obsidian (Settings → Core plugins) to use the tool; this server never enables one for you.
+
+## Opt-in developer tools
+
+The Obsidian CLI "Developer" commands (`dev:*`, `devtools`, `plugin:reload`) are not exposed by default: they act on the running app itself, not on your notes. Set `OBSIDIAN_ENABLE_DEV_TOOLS=1` in the environment of the MCP server to register them (any other value, or no variable, leaves them out). The 11 tools are listed in the *Developer* table of the [Tools](#tools) section.
+
+```json
+{
+  "mcpServers": {
+    "obsidian-cli": {
+      "command": "npx",
+      "args": ["-y", "@joemugen/obsidian-cli-mcp"],
+      "env": { "OBSIDIAN_ENABLE_DEV_TOOLS": "1" }
+    }
+  }
+}
+```
+
+- **Two tools are sensitive.** `obsidian_dev_cdp` runs an arbitrary Chrome DevTools Protocol command against the app, and `obsidian_dev_screenshot` writes an image file to disk. Their descriptions say so and ask the model to call them only on an explicit request. Enable the variable only for clients and sessions you trust.
+- **Some tools change the state of the running app**: `obsidian_dev_debug` (debugger), `obsidian_dev_mobile` (mobile emulation), `obsidian_devtools` (dev tools window) and `obsidian_reload_plugin`.
+- Boolean options (`clear`, `total`, `text`, …) are sent to the CLI as bare flags, and `obsidian_dev_debug` / `obsidian_dev_mobile` send a bare `on` or `off`.
+- Parameters were checked against Obsidian CLI 1.16.2.
 
 ---
 
@@ -369,6 +391,22 @@ Some Obsidian commands only exist while their core plugin is enabled: Unique not
 | `obsidian_query_base` | Query items from a Base |
 | `obsidian_list_base_views` | List views in a Base |
 | `obsidian_create_base_item` | Create an item in a Base |
+
+### Developer *(opt-in: `OBSIDIAN_ENABLE_DEV_TOOLS=1`)*
+
+| Tool | Description |
+|------|-------------|
+| `obsidian_dev_console` | Show the console messages captured in the app (optionally clear them) |
+| `obsidian_dev_errors` | Show the JavaScript errors captured in the app (optionally clear them) |
+| `obsidian_dev_startup` | Show the start-up time breakdown |
+| `obsidian_dev_dom` | Query DOM elements with a CSS selector |
+| `obsidian_dev_css` | Inspect the CSS rules of an element, with source locations |
+| `obsidian_dev_debug` | Attach or detach the Chrome DevTools Protocol debugger |
+| `obsidian_dev_mobile` | Enable or disable mobile emulation |
+| `obsidian_devtools` | Toggle the Electron developer tools window |
+| `obsidian_reload_plugin` | Reload a plugin (for plugin developers) |
+| `obsidian_dev_cdp` | **Sensitive:** run an arbitrary Chrome DevTools Protocol command |
+| `obsidian_dev_screenshot` | **Sensitive:** take a screenshot and write it to disk |
 
 ---
 
