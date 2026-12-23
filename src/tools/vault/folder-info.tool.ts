@@ -24,7 +24,7 @@ export function registerFolderInfoTool(server: McpServer, cli: ObsidianCliServic
       title: 'Folder Info',
       description: 'Get information about a folder in the vault: number of files, number of subfolders, or total size. Use this when the user asks how many notes a folder contains, how big a folder is, or wants an overview of a folder.',
       inputSchema: {
-        path: z.string().describe('Folder path relative to the vault root'),
+        path: z.string().min(1).describe('Folder path relative to the vault root, without trailing slash. Use "/" for the vault root itself.'),
         info: z.enum(['files', 'folders', 'size']).optional().describe('Return only this metric. Returns all folder information if omitted.'),
         vault: z.string().optional().describe('Vault name. Uses default vault if omitted.'),
       },
