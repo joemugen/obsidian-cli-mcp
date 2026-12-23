@@ -1,4 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
+import { ZodError } from 'zod'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { searchContextHandler, registerSearchContextTool } from '../../../src/tools/search/search-context.tool.js'
 import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
@@ -41,6 +42,6 @@ describe('registerSearchContextTool', () => {
   })
 
   it('rejects a format value the CLI does not accept', async () => {
-    await expect(callRegisteredTool(registerSearchContextTool, { query: 'TDD', case: true, format: 'xml' })).rejects.toThrow()
+    await expect(callRegisteredTool(registerSearchContextTool, { query: 'TDD', case: true, format: 'xml' })).rejects.toThrow(ZodError)
   })
 })

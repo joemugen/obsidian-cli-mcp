@@ -1,4 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
+import { ZodError } from 'zod'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { vaultInfoHandler, registerVaultInfoTool } from '../../../src/tools/vault/vault-info.tool.js'
 import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
@@ -48,7 +49,7 @@ describe('registerVaultInfoTool', () => {
     expect(cli.run).toHaveBeenCalledWith('vault', expect.objectContaining({ info: 'path' }))
   })
 
-  it('rejects a info value the CLI does not accept', async () => {
-    await expect(callRegisteredTool(registerVaultInfoTool, { info: 'owner' })).rejects.toThrow()
+  it('rejects an info value the CLI does not accept', async () => {
+    await expect(callRegisteredTool(registerVaultInfoTool, { info: 'owner' })).rejects.toThrow(ZodError)
   })
 })

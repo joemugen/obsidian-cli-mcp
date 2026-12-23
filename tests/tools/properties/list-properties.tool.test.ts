@@ -1,4 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
+import { ZodError } from 'zod'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { listPropertiesHandler, registerListPropertiesTool } from '../../../src/tools/properties/list-properties.tool.js'
 import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
@@ -41,10 +42,10 @@ describe('registerListPropertiesTool', () => {
   })
 
   it('rejects a sort value the CLI does not accept', async () => {
-    await expect(callRegisteredTool(registerListPropertiesTool, { name: 'status', total: true, counts: true, active: true, sort: 'name', format: 'yaml' })).rejects.toThrow()
+    await expect(callRegisteredTool(registerListPropertiesTool, { name: 'status', total: true, counts: true, active: true, sort: 'name', format: 'yaml' })).rejects.toThrow(ZodError)
   })
 
   it('rejects a format value the CLI does not accept', async () => {
-    await expect(callRegisteredTool(registerListPropertiesTool, { name: 'status', total: true, counts: true, active: true, sort: 'count', format: 'xml' })).rejects.toThrow()
+    await expect(callRegisteredTool(registerListPropertiesTool, { name: 'status', total: true, counts: true, active: true, sort: 'count', format: 'xml' })).rejects.toThrow(ZodError)
   })
 })

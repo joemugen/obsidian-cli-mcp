@@ -1,4 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest'
+import { ZodError } from 'zod'
 import type { ObsidianCliService } from '../../../src/services/obsidian-cli.service.js'
 import { listBacklinksHandler, registerListBacklinksTool } from '../../../src/tools/links/list-backlinks.tool.js'
 import { callRegisteredTool } from '../../helpers/call-registered-tool.js'
@@ -37,6 +38,6 @@ describe('registerListBacklinksTool', () => {
   })
 
   it('rejects a format value the CLI does not accept', async () => {
-    await expect(callRegisteredTool(registerListBacklinksTool, { file: 'Note', counts: true, total: true, format: 'xml' })).rejects.toThrow()
+    await expect(callRegisteredTool(registerListBacklinksTool, { file: 'Note', counts: true, total: true, format: 'xml' })).rejects.toThrow(ZodError)
   })
 })
