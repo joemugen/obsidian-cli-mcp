@@ -17,7 +17,7 @@ function errorResult(text: string) {
 export async function runCorePluginCommand(cli: ObsidianCliService, command: string, params: CliArgs, emptyOutputText: string) {
   try {
     const output = await cli.run(command, params)
-    return output.startsWith(CLI_ERROR_PREFIX) ? errorResult(output) : textResult(output || emptyOutputText)
+    return output.trimStart().startsWith(CLI_ERROR_PREFIX) ? errorResult(output) : textResult(output || emptyOutputText)
   } catch (error) {
     return errorResult((error as Error).message)
   }

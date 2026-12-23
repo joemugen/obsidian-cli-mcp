@@ -62,3 +62,14 @@ describe('runCorePluginCommand', () => {
     expect(result).not.toHaveProperty('isError')
   })
 })
+
+describe('runCorePluginCommand with padded output', () => {
+  it('detects an Error line preceded by whitespace', async () => {
+    const cli = makeCli()
+    vi.mocked(cli.run).mockResolvedValueOnce('\r\n  Error: nope')
+
+    const result = await runCorePluginCommand(cli, 'workspaces', {}, 'Done.')
+
+    expect(result).toHaveProperty('isError', true)
+  })
+})
