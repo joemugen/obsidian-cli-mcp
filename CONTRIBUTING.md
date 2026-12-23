@@ -104,7 +104,7 @@ When a command is unavailable (its core plugin is disabled), the CLI prints `Err
 
 ### Tool descriptions drive discoverability
 
-With 90+ tools, MCP clients use lazy loading and semantic search to select tools. Vague descriptions cause the client to answer from general knowledge instead of calling the tool. Every tool description must include intent keywords and explicit usage guidance (e.g. _"Use this when the user asks…"_).
+With 100+ tools, MCP clients use lazy loading and semantic search to select tools. Vague descriptions cause the client to answer from general knowledge instead of calling the tool. Every tool description must include intent keywords and explicit usage guidance (e.g. _"Use this when the user asks…"_).
 
 ---
 

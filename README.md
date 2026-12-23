@@ -11,7 +11,7 @@ MCP server for the [Obsidian CLI](https://obsidian.md/help/cli) — exposes 100 
   - Windows: `Obsidian.com` terminal redirector installed next to `Obsidian.exe`
 - **Node.js 22+**
 
-> **Tested Obsidian versions:** tool parameters were checked against Obsidian CLI 1.15.1 and 1.16.2; 1.15.1 is the minimum tested version. The `raw` option requires CLI >= 1.16 (see [Writing content](#writing-content-the-raw-option)). Check yours with `obsidian version`.
+> **Tested Obsidian versions:** tool parameters were checked against Obsidian CLI 1.15.1 and 1.16.2; 1.15.1 is the minimum tested version. The UI and app lifecycle tools were checked against the `obsidian help` of 1.16.2 only, and `obsidian_open_random` not at all (see the note under the Workspace table). The `raw` option requires CLI >= 1.16 (see [Writing content](#writing-content-the-raw-option)). Check yours with `obsidian version`.
 
 > **Platform notes:** Fully tested on macOS. Linux is supported through the official CLI registration above. Windows support is untested — env var injection (`HOME`/`TMPDIR`) may behave differently; contributions welcome.
 
@@ -206,7 +206,7 @@ Four more CLI commands do not act on your notes but on the running app or its sy
 | `obsidian_reload_vault` | `reload` | The app restarts its plugins and panes, in-memory plugin state is lost |
 | `obsidian_restart_app` | `restart` | Every window closes and the app is unreachable until it is back |
 
-Their descriptions ask the model to call them only on an explicit request. The non-disruptive UI commands (`open`, `random`, `daily`, `search:open`, `tab:open`, `history:open`, `sync:open`, and the `open` / `newtab` / `paneType` options of `create`, `base:create`, `daily:append` and `daily:prepend`) are normal tools: they only change what is displayed.
+Their descriptions ask the model to call them only on an explicit request. The non-disruptive UI commands (`open`, `random`, `daily`, `search:open`, `tab:open`, `history:open`, `sync:open`) are normal tools that show something in the app; `daily` also creates today's note when it does not exist yet. The `open` and `newtab` options of `create` and `base:create`, and the `open` and `paneType` options of `daily:append` and `daily:prepend`, are optional and sent to the CLI only when set.
 
 ---
 
@@ -358,6 +358,8 @@ Their descriptions ask the model to call them only on an explicit request. The n
 | `obsidian_load_workspace` | Load a saved workspace *(requires the Workspaces core plugin)* |
 | `obsidian_delete_workspace` | Delete a saved workspace *(requires the Workspaces core plugin)* |
 
+The `open_*` tools (and `obsidian_history_open`, `obsidian_sync_open`) change what the user sees in the app; the matching read tools return the same data as text. `obsidian_open_random` sends the CLI `random` command with `folder` and `newtab`. Neither `random` nor `random:read` (behind `obsidian_random_read`) appears in `obsidian help` of CLI 1.16.2, so these two tools were not checked against a live CLI.
+
 ### Web viewer *(requires the Web viewer core plugin)*
 
 | Tool | Description |
@@ -402,8 +404,6 @@ Their descriptions ask the model to call them only on an explicit request. The n
 | `obsidian_list_snippets_enabled` | List only enabled CSS snippets |
 | `obsidian_enable_snippet` | Enable a CSS snippet |
 | `obsidian_disable_snippet` | Disable a CSS snippet |
-
-The `open_*` tools change what the user sees in the app; the matching read tools return the same data as text. `obsidian_open_random` sends the CLI `random` command with `folder` and `newtab`, as listed in the issue for CLI 1.16.2: that command is not listed by `obsidian help` of the CLI used to check this release (1.16.2, with the same absence for the existing `random:read`), so its options were not verified against a live CLI.
 
 ### Bases *(requires Obsidian Bases plugin)*
 
