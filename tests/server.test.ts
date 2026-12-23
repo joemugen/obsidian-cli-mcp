@@ -26,7 +26,7 @@ const DEV_TOOLS = [
   'obsidian_reload_plugin',
 ]
 
-const LIFECYCLE_TOOLS = ['obsidian_sync_toggle', 'obsidian_plugins_restrict', 'obsidian_reload_vault']
+const LIFECYCLE_TOOLS = ['obsidian_sync_toggle', 'obsidian_plugins_restrict', 'obsidian_reload_vault', 'obsidian_restart_app']
 
 const registeredToolNames = (env: NodeJS.ProcessEnv = {}): string[] => {
   const registerTool = vi.spyOn(McpServer.prototype, 'registerTool').mockImplementation(() => undefined as never)
