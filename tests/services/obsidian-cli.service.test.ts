@@ -113,6 +113,33 @@ describe('ObsidianCliService', () => {
       expect(mockSpawn).toHaveBeenCalledWith(BIN, ['vault=MyVault', 'daily:path'], expect.any(Object))
     })
 
+    it('rejects when the CLI answers "Vault not found." for the default vault', async () => {
+      mockChild('Vault not found.\n')
+      const serviceWithVault = new ObsidianCliService(BIN, 'Unknown')
+
+      await expect(serviceWithVault.run('vault')).rejects.toThrow('Vault not found: "Unknown".')
+    })
+
+    it('rejects when the CLI answers "Vault not found." for the vault argument of a call', async () => {
+      mockChild('Vault not found.')
+      const serviceWithVault = new ObsidianCliService(BIN, 'DefaultVault')
+
+      await expect(serviceWithVault.run('read', { vault: 'Typo', file: 'note' })).rejects.toThrow('Vault not found: "Typo".')
+    })
+
+    it('returns the output unchanged when no vault was requested, it may be the content of a note', async () => {
+      mockChild('Vault not found.')
+
+      await expect(service.run('read', { file: 'note' })).resolves.toBe('Vault not found.')
+    })
+
+    it('returns the output unchanged when a vault was requested and the output only contains the sentence', async () => {
+      mockChild('My note says: Vault not found. Check the settings.')
+      const serviceWithVault = new ObsidianCliService(BIN, 'MyVault')
+
+      await expect(serviceWithVault.run('read', { file: 'note' })).resolves.toBe('My note says: Vault not found. Check the settings.')
+    })
+
     it('injects HOME, TMPDIR and USER into spawn env for Obsidian IPC to work', async () => {
       mockChild()
 
